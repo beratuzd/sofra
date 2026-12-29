@@ -247,7 +247,7 @@ budget.guess | tahmini | estimated | geschätzt | estimé | estimado
 budget.paid | Ödediğin fiyat | Price you paid | Bezahlter Preis | Prix payé | Precio pagado
 budget.not.bought | Almadım | Didn't buy | Nicht gekauft | Pas acheté | No lo compré
 budget.bad | Sıfırdan büyük bir tutar yaz. | Enter an amount above zero. | Gib einen Betrag über null ein. | Saisissez un montant supérieur à zéro. | Escribe un importe mayor que cero.
-budget.note | Tahmini fiyatlar kabaca hesaplanır. Fişteki tutarı yazarsan bütçe doğru olur. | Estimated prices are rough. Type in what you paid to keep the budget right. | Geschätzte Preise sind grob. Trage den bezahlten Preis ein. | Les prix estimés sont approximatifs. Saisissez le prix payé. | Los precios estimados son aproximados. Escribe lo que pagaste.
+budget.note | Tahmini fiyatlar kabadır. Ödediğini yazdıkça sonraki tahminler senin fiyatlarına göre yapılır. | Estimates are rough. Type in what you paid, and later estimates follow your prices. | Schätzungen sind grob. Trage den Preis ein, spätere Schätzungen richten sich danach. | Estimations approximatives. Saisissez le prix payé, les suivantes en tiendront compte. | Son estimaciones. Escribe lo que pagaste y las siguientes usarán tus precios.
 budget.list | Liste tutarı: {total} | List total: {total} | Summe der Liste: {total} | Total de la liste : {total} | Total de la lista: {total}
 
 fact.kcal | Kalori | Calories | Kalorien | Calories | Calorías
@@ -292,6 +292,127 @@ swap.safe | alerjine uygun | fits your allergies | passt zu deinen Allergien | c
 swap.none | Bu tarif için öneri yok. | No suggestions for this recipe. | Keine Vorschläge für dieses Rezept. | Aucune suggestion pour cette recette. | No hay sugerencias para esta receta.
 pantry.has | dolapta | at home | vorhanden | à la maison | en casa
 
+nav.discover | Keşfet | Discover | Entdecken | Découvrir | Descubrir
+nav.chat | Yardımcı | Assistant | Assistent | Assistant | Asistente
+net.offline | İnternete ulaşılamadı. Bağlantını kontrol edip yeniden dene. | Could not reach the internet. Check the connection and try again. | Keine Internetverbindung. Prüfe sie und versuche es erneut. | Connexion impossible. Vérifiez internet et réessayez. | Sin conexión. Compruébala e inténtalo de nuevo.
+net.status | Site isteği kabul etmedi (hata {status}). | The site refused the request (error {status}). | Die Seite hat abgelehnt (Fehler {status}). | Le site a refusé la demande (erreur {status}). | El sitio rechazó la petición (error {status}).
+net.size | Bu sayfa çok büyük. | This page is too large. | Diese Seite ist zu groß. | Cette page est trop lourde. | Esta página es demasiado grande.
+net.address | Bu adres doğru görünmüyor. | This address does not look right. | Diese Adresse stimmt nicht. | Cette adresse semble incorrecte. | Esta dirección no parece correcta.
+net.answer | Gelen yanıt okunamadı. | The answer could not be read. | Die Antwort war nicht lesbar. | Réponse illisible. | No se pudo leer la respuesta.
+net.wait | Bekle… | One moment… | Einen Moment… | Un instant… | Un momento…
+
+find.browse | Tarif ara | Browse | Stöbern | Parcourir | Explorar
+find.web | Siteden al | From a website | Von einer Website | Depuis un site | De una web
+find.text | Metinden al | From text | Aus Text | Depuis un texte | De un texto
+find.file | Dosyadan al | From a file | Aus einer Datei | Depuis un fichier | De un archivo
+find.search | Yemek adı (İngilizce), örneğin: soup | Name of a dish in English, for example: soup | Gericht auf Englisch, zum Beispiel: soup | Nom du plat en anglais, par exemple : soup | Plato en inglés, por ejemplo: soup
+find.surprise | Rastgele bir tarif | A random recipe | Ein zufälliges Rezept | Une recette au hasard | Una receta al azar
+find.category | Tür seç | Choose a kind | Art wählen | Choisir un type | Elige un tipo
+find.none | Sonuç yok. Başka bir kelime dene. | No results. Try another word. | Keine Treffer. Versuche ein anderes Wort. | Aucun résultat. Essayez un autre mot. | Sin resultados. Prueba con otra palabra.
+find.credit | Tarifler TheMealDB'den gelir ve İngilizcedir. | Recipes come from TheMealDB and are in English. | Die Rezepte stammen von TheMealDB und sind auf Englisch. | Les recettes viennent de TheMealDB, en anglais. | Las recetas vienen de TheMealDB y están en inglés.
+find.start | Bir kelime yaz, bir tür seç ya da şansına bırak. | Type a word, choose a kind, or leave it to chance. | Gib ein Wort ein, wähle eine Art oder überlass es dem Zufall. | Tapez un mot, choisissez un type ou laissez faire le hasard. | Escribe una palabra, elige un tipo o déjalo al azar.
+find.more | Daha fazla | More | Mehr | Plus | Más
+find.keep | Tariflerime ekle | Add to my recipes | Zu meinen Rezepten | Ajouter à mes recettes | Añadir a mis recetas
+find.kept | {name} tariflerine eklendi | {name} added to your recipes | {name} hinzugefügt | {name} ajouté à vos recettes | {name} añadida a tus recetas
+find.have | Bu tarif sende zaten var. | You already have this recipe. | Dieses Rezept hast du schon. | Vous avez déjà cette recette. | Ya tienes esta receta.
+find.address | Tarif sayfasının adresi | Address of the recipe page | Adresse der Rezeptseite | Adresse de la page | Dirección de la página
+find.get | Tarifi getir | Get the recipe | Rezept holen | Récupérer | Traer la receta
+find.web.none | Bu sayfada tarif bulunamadı. Metni kopyalayıp “Metinden al” bölümüne yapıştırabilirsin. | No recipe found on this page. You can copy the text and paste it under “From text”. | Kein Rezept gefunden. Kopiere den Text und füge ihn unter „Aus Text“ ein. | Aucune recette trouvée. Copiez le texte dans « Depuis un texte ». | No se encontró receta. Copia el texto y pégalo en «De un texto».
+find.marks | Sık kullandığın siteler | Your sites | Deine Seiten | Vos sites | Tus sitios
+find.marks.none | Adresi yazıp yıldıza basarsan burada durur. | Type an address and press the star to keep it here. | Adresse eingeben und auf den Stern drücken. | Tapez une adresse puis cliquez sur l'étoile. | Escribe una dirección y pulsa la estrella.
+find.mark | Siteyi sakla | Keep this site | Seite merken | Garder ce site | Guardar este sitio
+find.site.open | Siteyi aç | Open site | Seite öffnen | Ouvrir le site | Abrir el sitio
+find.text.hint | İlk satır tarifin adı olsun. “Malzemeler” ve “Yapılışı” başlıkları varsa onlara göre ayrılır. | The first line is the name. Headings such as “Ingredients” and “Directions” are used when present. | Die erste Zeile ist der Name. Überschriften wie „Zutaten“ und „Zubereitung“ werden erkannt. | La première ligne est le nom. Les titres « Ingrédients » et « Préparation » sont reconnus. | La primera línea es el nombre. Se reconocen títulos como «Ingredientes» y «Preparación».
+find.text.none | Bu metinden tarif çıkmadı. | No recipe could be read from this text. | Aus diesem Text ließ sich kein Rezept lesen. | Aucune recette lisible dans ce texte. | No se pudo leer una receta en este texto.
+find.text.go | Tarife çevir | Turn into a recipe | In ein Rezept umwandeln | Convertir en recette | Convertir en receta
+find.file.hint | Başka bir Sofra'dan gelen .sofra dosyasını seç. | Choose a .sofra file from another Sofra. | Wähle eine .sofra-Datei aus einem anderen Sofra. | Choisissez un fichier .sofra venant d'un autre Sofra. | Elige un archivo .sofra de otro Sofra.
+find.file.go | Dosya seç | Choose file | Datei wählen | Choisir un fichier | Elegir archivo
+find.file.bad | Bu dosya bir Sofra tarif dosyası değil. | This is not a Sofra recipe file. | Das ist keine Sofra-Rezeptdatei. | Ce n'est pas un fichier de recettes Sofra. | No es un archivo de recetas de Sofra.
+find.file.done | {n} tarif eklendi | Recipes added: {n} | Rezepte hinzugefügt: {n} | Recettes ajoutées : {n} | Recetas añadidas: {n}
+
+share | Paylaş | Share | Teilen | Partager | Compartir
+share.pdf | PDF yap | Make a PDF | PDF erstellen | Créer un PDF | Crear PDF
+share.copy | Yazı olarak kopyala | Copy as text | Als Text kopieren | Copier le texte | Copiar como texto
+share.copied | Tarif kopyalandı | Recipe copied | Rezept kopiert | Recette copiée | Receta copiada
+share.mail | E-postayla gönder | Send by email | Per E-Mail senden | Envoyer par e-mail | Enviar por correo
+share.file | Tarif dosyası olarak kaydet | Save as a recipe file | Als Rezeptdatei speichern | Enregistrer en fichier recette | Guardar como archivo
+share.library | Bunun için bir kütüphane eksik. Şunu çalıştır: {command} | A library is missing for this. Run: {command} | Dafür fehlt eine Bibliothek. Führe aus: {command} | Il manque une bibliothèque. Lancez : {command} | Falta una biblioteca. Ejecuta: {command}
+phone.title | Telefona gönder | Send to phone | Ans Handy senden | Envoyer au téléphone | Enviar al teléfono
+phone.text | Liste | List | Liste | Liste | Lista
+phone.live | Canlı bağlantı | Live link | Live-Link | Lien en direct | Enlace en vivo
+phone.text.hint | Telefonunun kamerasıyla okut. Liste kodun içinde, internet gerekmez. | Point your phone's camera at it. The list is in the code itself, no internet needed. | Mit der Handykamera scannen. Die Liste steckt im Code, ohne Internet. | Scannez avec le téléphone. La liste est dans le code, sans internet. | Escanéalo con el teléfono. La lista va en el código, sin internet.
+phone.live.hint | Aynı Wi-Fi'daki telefonla okut. İşaretlediklerin burada da işaretlenir. Bu pencere kapanınca bağlantı biter. | Scan with a phone on the same Wi-Fi. What you tick there is ticked here. The link ends when this window closes. | Mit einem Handy im selben WLAN scannen. Abgehaktes erscheint hier. Der Link endet mit diesem Fenster. | Scannez depuis le même Wi-Fi. Ce qui est coché l'est aussi ici. Le lien s'arrête avec cette fenêtre. | Escanea desde la misma Wi-Fi. Lo que marques se marca aquí. El enlace termina al cerrar esta ventana.
+phone.firewall | Windows izin sorarsa “İzin ver”i seç. | If Windows asks, choose “Allow”. | Falls Windows fragt, „Zulassen“ wählen. | Si Windows demande, choisissez « Autoriser ». | Si Windows pregunta, elige «Permitir».
+phone.empty | Listede alınacak bir şey yok. | There is nothing left to buy on the list. | Auf der Liste ist nichts offen. | Il n'y a rien à acheter. | No queda nada por comprar.
+phone.long | Liste koda sığmıyor. Canlı bağlantıyı kullan. | The list does not fit in a code. Use the live link. | Die Liste passt nicht in den Code. Nutze den Live-Link. | La liste ne tient pas dans le code. Utilisez le lien en direct. | La lista no cabe en el código. Usa el enlace en vivo.
+
+code.title | Barkodla ekle | Add by barcode | Per Barcode hinzufügen | Ajouter par code-barres | Añadir por código
+code.number | Barkodun altındaki numara | The number under the bars | Die Nummer unter den Strichen | Le numéro sous les barres | El número bajo las barras
+code.photo | Fotoğraftan oku | Read from a photo | Aus Foto lesen | Lire sur une photo | Leer de una foto
+code.unread | Fotoğrafta barkod okunamadı. Daha yakından ve düz çek ya da numarayı yaz. | No barcode could be read. Take a closer, straight photo or type the number. | Kein Barcode lesbar. Näher und gerade fotografieren oder Nummer eintippen. | Code illisible. Photographiez de plus près ou tapez le numéro. | No se pudo leer. Haz la foto más cerca o escribe el número.
+code.bad | Bu numara doğru değil. 8 ya da 13 rakam olmalı. | This number is not right. It has 8 or 13 digits. | Diese Nummer stimmt nicht. Sie hat 8 oder 13 Ziffern. | Numéro incorrect. Il a 8 ou 13 chiffres. | Número incorrecto. Tiene 8 o 13 cifras.
+code.find | Bul | Look up | Suchen | Chercher | Buscar
+code.unknown | Bu ürün bilinmiyor. Adını bir kez yaz, sonra hatırlanır. | This product is not known. Type its name once and it is remembered. | Unbekanntes Produkt. Gib den Namen einmal ein, er wird gemerkt. | Produit inconnu. Tapez son nom une fois, il sera retenu. | Producto desconocido. Escribe su nombre una vez y se recordará.
+code.credit | Ürün adları Open Food Facts'ten gelir, yalnızca numara gönderilir. | Names come from Open Food Facts; only the number is sent. | Namen kommen von Open Food Facts, nur die Nummer wird gesendet. | Noms fournis par Open Food Facts ; seul le numéro est envoyé. | Los nombres vienen de Open Food Facts; solo se envía el número.
+
+read.on | Sesli oku | Read aloud | Vorlesen | Lire à voix haute | Leer en voz alta
+read.none | Bu bilgisayarda konuşma sesi bulunamadı. | No voice was found on this computer. | Auf diesem Computer wurde keine Stimme gefunden. | Aucune voix trouvée sur cet ordinateur. | No se encontró ninguna voz en este equipo.
+pictures | Resimler | Pictures | Bilder | Images | Imágenes
+pictures.tip | Malzeme resimleri TheMealDB'den indirilir | Ingredient pictures are downloaded from TheMealDB | Zutatenbilder kommen von TheMealDB | Images téléchargées depuis TheMealDB | Las imágenes se descargan de TheMealDB
+price.look | Fiyatına bak | Check prices | Preise ansehen | Voir les prix | Ver precios
+
+set.auto | Her gün kendiliğinden yedekle, son beşini sakla | Back up every day by itself, keep the newest five | Täglich automatisch sichern, die letzten fünf behalten | Sauvegarder chaque jour, garder les cinq dernières | Copia diaria automática, guardar las cinco últimas
+set.auto.where | Yedek klasörü | Backup folder | Sicherungsordner | Dossier de sauvegarde | Carpeta de copias
+set.auto.change | Değiştir | Change | Ändern | Modifier | Cambiar
+set.auto.failed | Günlük yedek alınamadı. Ayarlardan başka bir klasör seç. | The daily backup failed. Choose another folder in Settings. | Die tägliche Sicherung schlug fehl. Wähle einen anderen Ordner. | La sauvegarde a échoué. Choisissez un autre dossier. | La copia diaria falló. Elige otra carpeta en Ajustes.
+set.ai | Yapay zekâ yardımcısı | AI assistant | KI-Assistent | Assistant IA | Asistente de IA
+set.ai.hint | Kendi anahtarınla çalışır. Sorduğun şeyler ve yanıt için gereken tariflerin, planın ve dolabın seçtiğin hizmete gider. | Works with your own key. What you ask, and the recipes, plan and pantry needed to answer, go to the service you choose. | Läuft mit deinem eigenen Schlüssel. Fragen und die nötigen Rezepte, Pläne und Vorräte gehen an den gewählten Dienst. | Fonctionne avec votre clé. Vos questions et les recettes, menus et provisions utiles vont au service choisi. | Funciona con tu clave. Tus preguntas y las recetas, planes y despensa necesarios van al servicio elegido.
+set.ai.off | Kapalı | Off | Aus | Désactivé | Desactivado
+set.ai.custom | Başka | Other | Anderer | Autre | Otro
+set.ai.key | Anahtar | Key | Schlüssel | Clé | Clave
+set.ai.key.get | Anahtar al | Get a key | Schlüssel holen | Obtenir une clé | Obtener clave
+set.ai.key.hint | Anahtar yalnızca bu bilgisayarda durur, yedeklere girmez. | The key stays on this computer and is never in a backup. | Der Schlüssel bleibt auf diesem Computer und ist in keiner Sicherung. | La clé reste sur cet ordinateur, jamais dans une sauvegarde. | La clave se queda en este equipo y no va en las copias.
+set.ai.address | Hizmetin adresi | Address of the service | Adresse des Dienstes | Adresse du service | Dirección del servicio
+set.ai.model | Model | Model | Modell | Modèle | Modelo
+set.ai.models | Modelleri getir | Find models | Modelle suchen | Lister les modèles | Buscar modelos
+
+chat.hint | Bir şey yaz. Örneğin: salıya menemen ekle | Type something. For example: add menemen on tuesday | Schreib auf Englisch, zum Beispiel: add soup on tuesday | Écrivez en anglais, par exemple : add soup on tuesday | Escribe en inglés, por ejemplo: add soup on tuesday
+chat.hint.ai | Sor ya da iste | Ask or tell | Frag oder bitte | Demandez | Pregunta o pide
+chat.examples | Şunları yazabilirsin:¶• salıya menemen ekle¶• listeye süt ve ekmek ekle¶• 20 dakikadan kısa çorba göster¶• 10 dakikalık sayaç kur¶• dolaba 6 yumurta ekle¶• ne pişirebilirim?¶• bitmek üzere olanlar¶• 2 porsiyon menemen yedim¶• bana sürpriz yap | You can type:¶• add menemen on tuesday¶• add milk and bread to the list¶• show soups under 20 minutes¶• set a 10 minute timer¶• add 6 eggs to the pantry¶• what can I cook?¶• what is about to expire¶• I ate 2 portions of menemen¶• surprise me | Kurze Befehle gehen auf Englisch oder Türkisch:¶• add soup on tuesday¶• add milk and bread to the list¶• show soups under 20 minutes¶• set a 10 minute timer¶• what can I cook?¶• surprise me | Les commandes s'écrivent en anglais ou en turc :¶• add soup on tuesday¶• add milk and bread to the list¶• show soups under 20 minutes¶• set a 10 minute timer¶• what can I cook?¶• surprise me | Las órdenes se escriben en inglés o turco:¶• add soup on tuesday¶• add milk and bread to the list¶• show soups under 20 minutes¶• set a 10 minute timer¶• what can I cook?¶• surprise me
+chat.unknown | Bunu anlayamadım. | I did not understand that. | Das habe ich nicht verstanden. | Je n'ai pas compris. | No lo he entendido.
+chat.setup | Serbest sorular ve dolabının fotoğrafından tarif için Ayarlar'dan bir yapay zekâ hizmeti bağlayabilirsin. | For free questions, and recipes from a photo of your fridge, connect an AI service in Settings. | Für freie Fragen und Rezepte vom Kühlschrankfoto verbinde in den Einstellungen einen KI-Dienst. | Pour des questions libres et des idées d'après une photo du frigo, connectez un service d'IA dans Réglages. | Para preguntas libres y recetas a partir de una foto de tu nevera, conecta un servicio de IA en Ajustes.
+chat.photo | Fotoğraf ekle | Add a photo | Foto hinzufügen | Ajouter une photo | Añadir foto
+chat.photo.ask | Bu fotoğraftaki malzemelerle ne pişirebilirim? | What can I cook with what is in this photo? | Was kann ich mit den Zutaten auf diesem Foto kochen? | Que puis-je cuisiner avec ce qu'on voit sur cette photo ? | ¿Qué puedo cocinar con lo que se ve en esta foto?
+chat.photo.with | Fotoğraf: {name} | Photo: {name} | Foto: {name} | Photo : {name} | Foto: {name}
+chat.send | Gönder | Send | Senden | Envoyer | Enviar
+chat.new | Yeni konuşma | New conversation | Neues Gespräch | Nouvelle conversation | Conversación nueva
+chat.thinking | Düşünüyor… | Thinking… | Denkt nach… | Réflexion… | Pensando…
+ai.none | Önce Ayarlar'dan bir hizmet seç. | Choose a service in Settings first. | Wähle zuerst einen Dienst in den Einstellungen. | Choisissez d'abord un service dans Réglages. | Elige antes un servicio en Ajustes.
+ai.library | Claude için bir kütüphane eksik. Şunu çalıştır: pip install anthropic | A library is missing for Claude. Run: pip install anthropic | Für Claude fehlt eine Bibliothek: pip install anthropic | Il manque une bibliothèque pour Claude : pip install anthropic | Falta una biblioteca para Claude: pip install anthropic
+ai.key | Hizmet anahtarı kabul etmedi. Ayarlar'dan kontrol et. | The service did not accept the key. Check it in Settings. | Der Dienst hat den Schlüssel abgelehnt. Prüfe ihn in den Einstellungen. | Clé refusée par le service. Vérifiez-la dans Réglages. | El servicio no aceptó la clave. Revísala en Ajustes.
+ai.model | Bu model bulunamadı. Ayarlar'dan bir model seç. | That model was not found. Choose one in Settings. | Modell nicht gefunden. Wähle eines in den Einstellungen. | Modèle introuvable. Choisissez-en un dans Réglages. | Modelo no encontrado. Elige uno en Ajustes.
+ai.limit | Hizmetin sınırına gelindi. Biraz bekleyip yeniden dene. | The service's limit was reached. Wait a little and try again. | Das Limit des Dienstes ist erreicht. Warte etwas. | Limite du service atteinte. Patientez un peu. | Se alcanzó el límite del servicio. Espera un poco.
+ai.answer | Hizmet bir hatayla yanıt verdi. | The service answered with an error. | Der Dienst meldete einen Fehler. | Le service a répondu par une erreur. | El servicio respondió con un error.
+ai.address | Hizmetin adresi https:// ile başlamalı. | The address of the service has to start with https://. | Die Adresse muss mit https:// beginnen. | L'adresse doit commencer par https://. | La dirección debe empezar por https://.
+ai.refused | Hizmet bu isteği yanıtlamadı. | The service declined this request. | Der Dienst hat diese Anfrage abgelehnt. | Le service a refusé cette demande. | El servicio rechazó esta petición.
+ai.long | Yanıt çok uzadığı için yarıda kaldı. | The answer was cut short because it was too long. | Die Antwort war zu lang und wurde gekürzt. | Réponse trop longue, elle a été coupée. | La respuesta era demasiado larga y se cortó.
+ai.rounds | Bu istek çok uzun sürdü. Daha küçük parçalarla dene. | This took too many steps. Try smaller requests. | Das waren zu viele Schritte. Versuche es kleiner. | Trop d'étapes. Essayez une demande plus simple. | Demasiados pasos. Prueba con algo más corto.
+act.no.recipe | “{name}” adında bir tarif bulamadım. | I found no recipe called “{name}”. | Kein Rezept namens „{name}“ gefunden. | Aucune recette nommée « {name} ». | No encontré la receta «{name}».
+act.no.items | Ne ekleneceğini yaz. | Say what to add. | Schreib, was hinzugefügt werden soll. | Dites quoi ajouter. | Di qué hay que añadir.
+act.found | {n} tarif buldum: | Recipes found: {n} | Gefundene Rezepte: {n} | Recettes trouvées : {n} | Recetas encontradas: {n}
+act.found.none | Buna uyan tarif yok. | No recipe fits that. | Kein Rezept passt dazu. | Aucune recette ne convient. | Ninguna receta encaja.
+act.opened | {name} açıldı. | {name} is open. | {name} ist geöffnet. | {name} est ouverte. | {name} está abierta.
+act.saved | {name} tariflerine eklendi. | {name} was added to your recipes. | {name} wurde hinzugefügt. | {name} a été ajoutée. | {name} se ha añadido.
+act.planned | {name} planlandı: {day}, {slot}. | {name} is planned for {day}, {slot}. | {name} ist geplant: {day}, {slot}. | {name} est prévu : {day}, {slot}. | {name} está planificado: {day}, {slot}.
+act.plan.empty | Planda bir şey yok. | Nothing is planned. | Es ist nichts geplant. | Rien de prévu. | No hay nada planificado.
+act.listed | {list} listesine eklendi: {names} | Added to {list}: {names} | Auf {list}: {names} | Ajouté à {list} : {names} | Añadido a {list}: {names}
+act.list.empty | Listede alınacak bir şey yok. | There is nothing to buy. | Es gibt nichts einzukaufen. | Rien à acheter. | No hay nada que comprar.
+act.stocked | Dolaba eklendi: {names} | Added to the pantry: {names} | Im Vorrat: {names} | Ajouté aux provisions : {names} | Añadido a la despensa: {names}
+act.pantry.empty | Dolap boş görünüyor. | The pantry is empty. | Der Vorrat ist leer. | Les provisions sont vides. | La despensa está vacía.
+act.nothing.due | Yakında bitmesi gereken bir şey yok. | Nothing has to be used soon. | Es muss nichts bald verbraucht werden. | Rien à utiliser d'urgence. | No hay nada que usar pronto.
+act.surprise | Bugün şunu dene: {name} | Try this today: {name} | Probier heute: {name} | Essayez aujourd'hui : {name} | Prueba hoy: {name}
+act.timer | Sayaç başladı: {time} | Timer started: {time} | Timer gestartet: {time} | Minuteur lancé : {time} | Temporizador iniciado: {time}
+act.ate | {name} kaydedildi: {kcal} kcal | {name} recorded: {kcal} kcal | {name} eingetragen: {kcal} kcal | {name} enregistré : {kcal} kcal | {name} registrado: {kcal} kcal
 set.language | Dil | Language | Sprache | Langue | Idioma
 set.theme | Görünüm | Appearance | Darstellung | Apparence | Apariencia
 theme.light | Açık | Light | Hell | Clair | Claro
@@ -299,7 +420,7 @@ theme.dark | Koyu | Dark | Dunkel | Sombre | Oscuro
 theme.system | Bilgisayarla aynı | Same as computer | Wie das System | Comme l'ordinateur | Igual que el equipo
 set.units | Ölçüler | Units | Maßeinheiten | Unités | Unidades
 set.data | Verilerin | Your data | Deine Daten | Vos données | Tus datos
-set.data.where | Her şey bu bilgisayarda, şu klasörde: | Everything stays on this computer, in: | Alles bleibt auf diesem Computer, in: | Tout reste sur cet ordinateur, dans : | Todo se queda en este equipo, en:
+set.data.where | Tariflerin ve kayıtların bu klasörde durur: | Your recipes and records are kept in: | Deine Rezepte und Einträge liegen in: | Vos recettes et données sont dans : | Tus recetas y datos están en:
 set.backup | Yedek al | Back up | Sichern | Sauvegarder | Hacer copia
 set.restore | Yedekten geri yükle | Restore a backup | Sicherung einspielen | Restaurer | Restaurar copia
 set.restore.ask | Şu anki tariflerin, planın ve listelerin yedektekilerle değişecek. | Your current recipes, plan and lists will be replaced by the backup. | Rezepte, Plan und Listen werden durch die Sicherung ersetzt. | Vos recettes, menus et listes seront remplacés par la sauvegarde. | Tus recetas, plan y listas se sustituirán por la copia.
@@ -334,7 +455,7 @@ def _read() -> dict[str, dict[str, str]]:
         if row.strip():
             key, *cells = (cell.strip() for cell in row.split(" | "))
             for code, cell in zip(LANGUAGES, cells, strict=True):
-                texts[code][key] = cell
+                texts[code][key] = cell.replace("¶", "\n")
     return texts
 
 

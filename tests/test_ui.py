@@ -8,7 +8,7 @@ from unittest import mock
 
 from sofra import i18n
 from sofra.core import amounts, planner, samples
-from sofra.core.model import Meal
+from sofra.core.model import Item, Meal
 from sofra.core.store import Store
 from sofra.core.timers import Timers
 
@@ -84,7 +84,7 @@ class Pages(Window):
                 self.app.rebuild()
                 for page, options in (("recipes", {}), ("recipe", {"recipe": recipe}), ("edit", {"recipe": recipe}),
                                       ("cook", {"recipe": recipe}), ("plan", {}), ("market", {}), ("kitchen", {}), ("budget", {}),
-                                      ("food", {}), ("settings", {})):
+                                      ("food", {}), ("discover", {}), ("chat", {}), ("settings", {})):
                     self.app.open(page, **options)
                     self.app.update()
         self.assertEqual(self.errors, [])
@@ -107,7 +107,7 @@ class Pages(Window):
             self.app.rebuild()
             for page, options in (("recipes", {}), ("recipe", {"recipe": recipe}), ("cook", {"recipe": recipe}),
                                   ("edit", {"recipe": recipe}), ("plan", {}), ("market", {}), ("kitchen", {}), ("budget", {}),
-                                      ("food", {}), ("settings", {})):
+                                      ("food", {}), ("discover", {}), ("chat", {}), ("settings", {})):
                 self.app.open(page, **options)
                 self.app.update()
                 right = self.app.winfo_rootx() + self.app.winfo_width()
@@ -579,3 +579,264 @@ class Home(Window):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Outside(Window):
+    """Pages that use the internet, with answers made up here."""
+
+    def wait(self, ready, seconds=5):
+        import time
+        end = time.time() + seconds
+        while not ready():
+            self.assertLess(time.time(), end, "nothing happened")
+            self.app.update()
+            time.sleep(.01)
+
+    @staticmethod
+    def picture():
+        import io
+        from PIL import Image
+        data = io.BytesIO()
+        Image.new("RGB", (60, 40), "orange").save(data, "PNG")
+        return data.getvalue()
+
+    def text(self, widget=None):
+        return " | ".join(str(w.cget("text")) for w in self.every(widget or self.app)
+                          if w.winfo_class() in ("TLabel", "TButton", "Label"))
+
+    def test_browse_and_keep(self):
+        from sofra.core import mealdb
+        from sofra.core.importer import Found
+        from sofra.core.model import Recipe
+        from sofra.ui import discover
+        dishes = [mealdb.Dish(str(n), f"Dish {n}", "https://x/a.jpg") for n in range(30)]
+        with mock.patch.object(mealdb, "categories", return_value=["Beef"]), \
+                mock.patch.object(mealdb, "in_category", return_value=dishes), \
+                mock.patch.object(mealdb, "dish", return_value=Found(Recipe("Dish 1", ingredients="1 egg", source="TheMealDB"), "p")), \
+                mock.patch.object(discover, "fetch_picture", return_value=self.picture()):
+            self.app.go("discover")
+            page = self.app.page
+            self.wait(lambda: page.keep.get("kinds"))
+            page.choose("Beef")
+            self.wait(lambda: len(page.keep.get("thumbs", {})) == 24)
+            page.more()
+            self.assertEqual(len(page.boxes), 30)
+            page.open(dishes[1])
+            self.wait(self.dialogs)
+            self.dialog().keep()
+            kept = self.recipe("Dish 1")
+            self.assertTrue((self.store.photos / kept.photo).exists())
+            page.open(dishes[1])
+            self.wait(self.dialogs)
+            self.assertIn("disabled", self.dialog().button.state())
+            self.dialog().destroy()
+            # leaving while an answer is on its way does no harm
+            page.choose("Beef")
+            self.app.open("recipes")
+            self.wait(lambda: not self.app._waiting)
+        self.assertEqual(self.errors, [])
+
+    def test_offline(self):
+        self.app.go("discover")
+        page = self.app.page
+        page.query.focus_force()
+        self.app.update()
+        page.query.insert(0, "soup")
+        page.search()
+        self.wait(lambda: self.app.toast and self.app.toast.winfo_exists())
+        self.assertIn("İnternete", self.text(self.app.toast))
+
+    def test_from_a_website(self):
+        from sofra.core import net
+        html = ('<script type="application/ld+json">{"@type": "Recipe", "name": "Kısır", "image": "/k.png",'
+                '"recipeIngredient": ["2 bardak bulgur"], "recipeInstructions": "Karıştır."}</script>')
+        self.app.go("discover")
+        page = self.app.page
+        page.show("web")
+        page.address.insert(0, "site.com/kisir")
+        page.mark()
+        self.assertEqual(self.store.get("sites"), ["https://site.com/kisir"])
+        with mock.patch.object(net, "fetch", lambda a, **_: net.Answer(
+                self.picture() if a.endswith("png") else html.encode(), "https://site.com/kisir")):
+            page.get_page()
+            self.wait(lambda: self.app.where[0] == "edit")
+        editor = self.app.page
+        self.assertEqual(editor.fields["name"].get(), "Kısır")
+        count = len(self.store.recipes)
+        self.app.go("plan")  # asks first: the draft is not saved yet
+        self.assertEqual(self.app.where[0], "edit")
+        self.dialog().destroy()
+        editor.save()
+        self.assertEqual(len(self.store.recipes), count + 1)
+        self.assertTrue(self.recipe("Kısır").photo)
+        self.app.go("discover")
+        with mock.patch.object(net, "fetch", return_value=net.Answer(b"<p>hi", "x")):
+            self.app.page.address.insert(0, "x.y")
+            self.app.page.get_page()
+            self.wait(lambda: "bulunamadı" in self.app.page.state_line.cget("text"))
+        self.app.page.unmark("https://site.com/kisir")
+        self.assertEqual(self.store.get("sites"), [])
+
+    def test_from_text_and_file(self):
+        from sofra.core import share
+        self.app.go("discover")
+        page = self.app.page
+        page.show("text")
+        page.read_text()
+        self.assertTrue(page.text_problem.cget("text"))
+        page.text.insert("1.0", "Omlet\nMalzemeler\n2 yumurta\nYapılışı\nÇırp.")
+        page.read_text()
+        self.app.page.save()
+        self.assertEqual(self.recipe("Omlet").ingredients, "2 yumurta")
+        file = str(Path(self.store.folder) / "x.sofra")
+        share.write(self.store, [self.recipe("Omlet"), self.recipe("Menemen")], file)
+        count = len(self.store.recipes)
+        self.app.go("discover")
+        self.app.page.show("file")
+        self.app.page.read_file(file)
+        self.assertEqual(len(self.store.recipes), count + 2)
+
+    def test_barcode(self):
+        from sofra.core import barcode
+        from sofra.ui.kitchen import BarcodeDialog
+        from tests.test_outside import bars
+        self.app.go("kitchen")
+        dialog = BarcodeDialog(self.app.page)
+        dialog.number.insert(0, "123")
+        dialog.look_up()
+        self.assertIn("doğru değil", dialog.note.cget("text"))
+        file = str(Path(self.store.folder) / "b.png")
+        bars("4006381333931").save(file)
+        with mock.patch.object(barcode, "product", return_value=""):
+            dialog.read(file)
+            self.wait(lambda: "bilinmiyor" in dialog.note.cget("text"))
+        dialog.name.insert(0, "kuru fasulye")
+        dialog.go()
+        self.assertEqual([r.name for r in self.store.pantry.values()], ["kuru fasulye"])
+        dialog.number.insert(0, "4006381333931")
+        dialog.look_up()  # remembered, no question to the internet
+        self.assertEqual(dialog.name.get(), "kuru fasulye")
+        dialog.destroy()
+
+    def test_chat(self):
+        from sofra.core.assistant import AIError, Call, Reply
+        from tests.test_assistant import Pretend
+        self.app.go("chat")
+
+        def say(text):
+            page = self.app.page
+            page.entry.focus_force()
+            self.app.update()
+            page.entry.insert(0, text)
+            page.send()
+            self.app.update()
+        say("listeye süt ekle")
+        self.assertIn("süt", self.app.session.log[-1].text)
+        say("bana bir masal anlat")
+        self.assertIn("anlayamadım", self.app.session.log[-1].text)
+        self.store.settings["ai_service"] = "groq"
+        self.app.open("chat")
+        say("bana bir masal anlat")
+        self.assertEqual(self.app.session.log[-1].who, "problem")  # no key yet
+        self.app.session.reset()
+        self.app.session.chat = Pretend(Reply("", [Call("1", "add_to_shopping_list", {"items": ["3 limon"]})], "tools"),
+                                        Reply("Tamam, Menemen yap.", []), AIError("ai.limit"))
+        say("bana bir şeyler öner olur mu")
+        self.app.open("recipes")  # the answer comes while another page is open
+        self.wait(lambda: not self.app.session.busy)
+        self.assertIn("limon", [i.name for i in self.app.current_list().items])
+        self.app.open("chat")
+        self.assertIn("Menemen", self.text())
+        self.app.page.use_photo(str(self._photo()))
+        self.app.page.send()
+        self.wait(lambda: not self.app.session.busy)
+        self.assertEqual(self.app.session.log[-1].who, "problem")
+        self.app.page.start_over()
+        self.assertEqual(self.errors, [])
+
+    def _photo(self):
+        file = Path(self.store.folder) / "fridge.png"
+        file.write_bytes(self.picture())
+        return file
+
+    def test_ai_settings(self):
+        from sofra.ui import settings
+        self.app.go("settings")
+        page = self.app.page
+        page.service("groq")
+        page.key.insert(0, "gsk-1")
+        with mock.patch.object(settings, "models", return_value=["a", "b"]) as asked:
+            page.find_models()
+            self.wait(lambda: page.model.cget("values"))
+        self.assertEqual(asked.call_args[0], ("https://api.groq.com/openai/v1", "gsk-1"))
+        page.model.set("b")
+        self.app.go("recipes")
+        self.assertEqual((self.store.secret("ai_groq"), self.store.get("ai_models")), ("gsk-1", {"groq": "b"}))
+        self.assertNotIn("gsk-1", self.store.file.read_text("utf-8"))
+        self.app.go("settings")
+        for name in ("custom", "claude", ""):
+            self.app.page.service(name)
+            self.app.update()
+        self.assertEqual(self.store.secret("ai_groq"), "gsk-1")
+
+    def test_share_and_phone(self):
+        from sofra.ui import pdf, recipe as recipe_page
+        from sofra.ui.phone import PhoneDialog
+        self.app.go("recipe", recipe=self.recipe("Menemen").id)
+        page = self.app.page
+        file = str(Path(self.store.folder) / "m.pdf")
+        with mock.patch.object(recipe_page.filedialog, "asksaveasfilename", return_value=file), \
+                mock.patch.object(pdf, "show") as shown:
+            page.make_pdf()
+            page.save_file()
+        shown.assert_called_once_with(file)
+        self.app.go("market")
+        page = self.app.page
+        page.shop.items.append(Item("süt", "1 l", "dairy"))
+        page.refresh()
+        dialog = PhoneDialog(page)
+        self.assertTrue(dialog.image)
+        dialog.show("live")
+        self.assertTrue(dialog.image)
+        dialog.server.ticks.put(page.shop.items[-1].id)
+        self.wait(lambda: page.shop.items[-1].done)
+        server = dialog.server
+        dialog.destroy()
+        with self.assertRaises(OSError):
+            import socket
+            socket.create_connection(("127.0.0.1", server.server.server_port), 1)
+        self.assertEqual(self.errors, [])
+
+    def test_ingredient_pictures(self):
+        from sofra.core import mealdb
+        file = self._photo()
+        with mock.patch.object(mealdb, "picture", return_value=file):
+            self.app.go("recipe", recipe=self.recipe("Menemen").id)
+            page = self.app.page
+            self.wait(lambda: all(hasattr(tile, "picture") for tiles in page.tiles.values() for tile in tiles))
+            page._switch_pictures()
+            self.assertEqual(page.tiles, {})
+        self.assertEqual(self.errors, [])
+
+    def test_reading_aloud(self):
+        self.app.go("cook", recipe=self.recipe("Menemen").id)
+        page = self.app.page
+        page.speaker = mock.Mock()
+        page._switch_voice()
+        page.move(1)
+        self.assertEqual([c[0] for c in page.speaker.say.call_args_list],
+                         [(self.recipe("Menemen").steps[n], "tr") for n in (0, 1)])
+        page._switch_voice()
+        page.speaker.stop.assert_called()
+
+    def test_price_page_and_backup(self):
+        from sofra.ui import money
+        self.app.go("budget")
+        dialog = money.ExpenseDialog(self.app.page)
+        dialog.fields["name"].insert(0, "milk")
+        with mock.patch.object(money.webbrowser, "open") as opened:
+            dialog.look()
+        opened.assert_called_once_with("https://marketfiyati.org.tr/ara?q=s%C3%BCt")
+        dialog.destroy()
+        self.app._backup()
+        self.assertEqual(len(list(self.store.backup_folder.glob("sofra-*.zip"))), 1)

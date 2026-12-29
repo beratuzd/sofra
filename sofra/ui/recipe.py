@@ -5,15 +5,15 @@ import tkinter as tk
 import webbrowser
 from datetime import date
 from fractions import Fraction
-from tkinter import ttk
+from tkinter import filedialog, ttk
 
 from PIL import ImageTk
 
 from .. import i18n
-from ..core import allergy, amounts, durations, foods, nutrition, pantry, swaps
+from ..core import allergy, amounts, durations, foods, mealdb, nutrition, pantry, share, swaps
 from ..core.planner import add_lines
 from ..i18n import t
-from . import art, kit, look
+from . import art, kit, look, pdf
 from .diary import EatenDialog, amount
 from .look import font, px
 
@@ -65,12 +65,51 @@ class RecipePage(ttk.Frame):
                 ("delete", t("delete"), lambda: kit.confirm(self, t("view.delete.ask", name=r.name), t("delete"),
                                                            delete), ""),
                 ("edit", t("edit"), lambda: self.app.go("edit", recipe=r.id), ""),
+                ("share", t("share"), self._share, ""),
                 ("pin", t("view.unpin" if r.pinned else "view.pin"), lambda: switch("pinned"),
                  look.P.accent if r.pinned else look.P.muted),
                 ("heart" if r.favorite else "heart-off", t("view.unfavorite" if r.favorite else "view.favorite"),
                  lambda: switch("favorite"), look.P.accent)):
             kit.icon_button(bar, name, tip, command, color, 22).pack(side="right", padx=(px(2), 0))
         return bar
+
+    def _share(self) -> None:
+        r = self.recipe
+
+        def text() -> str:
+            return share.as_text(r, t("ingredients"), t("directions"), t("notes"))
+
+        def copy() -> None:
+            self.clipboard_clear()
+            self.clipboard_append(text())
+            self.app.say(t("share.copied"))
+        self.menu = kit.popup(self, [
+            (t("share.pdf"), self.make_pdf), (t("share.copy"), copy),
+            (t("share.mail"), lambda: webbrowser.open(share.mail_link(r.name, text()))),
+            (t("share.file"), self.save_file)], at=self.winfo_toplevel().winfo_pointerxy())
+
+    def _ask_file(self, title: str, suffix: str) -> str:
+        name = "".join(c for c in self.recipe.name if c.isalnum() or c in " -_").strip() or "Sofra"
+        return filedialog.asksaveasfilename(parent=self, title=title, defaultextension=suffix, initialfile=name + suffix,
+                                            filetypes=[("Sofra" if suffix == share.SUFFIX else "PDF", f"*{suffix}")])
+
+    def make_pdf(self) -> None:
+        try:
+            import fpdf  # noqa: only to know whether it is there
+        except ImportError:
+            self.app.say(t("share.library", command="pip install fpdf2"))
+            return
+        name = self._ask_file(t("share.pdf"), ".pdf")
+        if name:
+            pdf.write(self.recipe, self.store.photos, name, self.people, self.units, self.app.names)
+            pdf.show(name)
+            self.app.say(t("saved.as", name=name))
+
+    def save_file(self) -> None:
+        name = self._ask_file(t("share.file"), share.SUFFIX)
+        if name:
+            share.write(self.store, [self.recipe], name)
+            self.app.say(t("saved.as", name=name))
 
     def _warning(self, parent) -> None:
         """Allergies come before everything else on the page."""
@@ -137,7 +176,14 @@ class RecipePage(ttk.Frame):
         for child in self.left.winfo_children():
             child.destroy()
         self.ticks = []
-        ttk.Label(self.left, text=t("ingredients"), style="Head.TLabel").pack(anchor="w")
+        head = ttk.Frame(self.left)
+        head.pack(fill="x")
+        ttk.Label(head, text=t("ingredients"), style="Head.TLabel").pack(side="left")
+        shown = self.store.get("pictures", True)
+        toggle = kit.button(head, t("pictures"), self._switch_pictures, "Quiet", "photo")
+        toggle.pack(side="left", padx=px(8))
+        kit.Tip(toggle, t("pictures.tip"))
+        self.tiles: dict[str, list] = {}
         row = ttk.Frame(self.left)
         row.pack(anchor="w", pady=(px(8), px(8)))
         less = kit.button(row, "−", lambda: self._serve(self.people - 1), width=2)
@@ -164,6 +210,10 @@ class RecipePage(ttk.Frame):
             var = tk.BooleanVar(self, kept[n] if n < len(kept) else not home)
             row = ttk.Frame(self.left)
             row.pack(anchor="w")
+            if shown:
+                tile = ttk.Label(row, image=kit.blank(self, 34))
+                tile.pack(side="left", padx=(0, px(6)))
+                self.tiles.setdefault(line.name, []).append(tile)
             box = ttk.Checkbutton(row, text="  " + amounts.format_line(line, **self.app.names()), variable=var,
                                   command=self._count)
             box.pack(side="left")
@@ -177,6 +227,27 @@ class RecipePage(ttk.Frame):
         kit.button(self.left, t("swap.title"), lambda: SwapDialog(self.app, self.recipe), "Quiet", "swap").pack(
             anchor="w", pady=(px(6), 0))
         self._count()
+        self._load_pictures()
+
+    def _switch_pictures(self) -> None:
+        self.store.set("pictures", not self.store.get("pictures", True))
+        self._ingredients()
+
+    def _load_pictures(self) -> None:
+        """Kept pictures at once, the others when they arrive."""
+        tiles, folder = self.tiles, self.store.folder / "pictures"
+
+        def fetch() -> dict:
+            return {name: mealdb.picture(name, folder) for name in list(tiles)}
+
+        def show(found: dict) -> None:
+            for name, path in found.items():
+                for tile in tiles[name]:
+                    if path and tile.winfo_exists():
+                        tile.picture = kit.photo(self, path, 34)
+                        tile.configure(image=tile.picture)
+        if tiles:
+            self.app.work(self, fetch, show, lambda problem: None)
 
     def _count(self) -> None:
         chosen = sum(var.get() for var, _ in self.ticks)

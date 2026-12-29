@@ -16,11 +16,11 @@ from .look import font, px
 
 
 class EditPage(ttk.Frame):
-    def __init__(self, parent, app, recipe: str = ""):
+    def __init__(self, parent, app, recipe: str = "", draft: Recipe | None = None, picture: bytes = b""):
         super().__init__(parent)
         self.app, self.store = app, app.store
         self.is_new = not recipe
-        self.recipe = self.store.recipes[recipe] if recipe else Recipe("")
+        self.recipe = self.store.recipes[recipe] if recipe else draft or Recipe("")
         self.photo: str | None = None  # a new file; "" means remove
         bar = ttk.Frame(self, padding=(px(24), px(18), px(26), px(10)))
         bar.pack(fill="x")
@@ -39,7 +39,11 @@ class EditPage(ttk.Frame):
         self.fields: dict[str, ttk.Entry | tk.Text] = {}
         self._basics()
         self._texts()
-        self.before = self._values()
+        if picture:
+            incoming = self.store.folder / "incoming.jpg"
+            incoming.write_bytes(picture)
+            self._use_photo(str(incoming))
+        self.before = self._values() if not draft else None  # a draft is never left without asking
         self.bind_all("<Control-s>", lambda e: self.save() if self.winfo_exists() else None)
         self.fields["name"].focus_set()
 

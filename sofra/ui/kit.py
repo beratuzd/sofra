@@ -4,7 +4,7 @@ from __future__ import annotations
 import tkinter as tk
 from tkinter import ttk
 
-from PIL import ImageTk
+from PIL import Image, ImageOps, ImageTk
 
 from ..i18n import t
 from . import art, look
@@ -17,6 +17,24 @@ def icon(widget: tk.Misc, name: str, size: int = 20, color: str = "", back: str 
     if key not in made:
         made[key] = ImageTk.PhotoImage(art.icon(*key), master=root)
     return made[key]
+
+
+def blank(widget: tk.Misc, size: int) -> ImageTk.PhotoImage:
+    """An empty picture that keeps the place of one that is still on its way."""
+    made = widget._root().__dict__.setdefault("icons", {})
+    key = ("blank", px(size), "", look.P.tint)
+    if key not in made:
+        made[key] = ImageTk.PhotoImage(look.rounded(px(size), px(size), px(8), look.P.tint), master=widget._root())
+    return made[key]
+
+
+def photo(widget: tk.Misc, source, size: int, height: int = 0) -> ImageTk.PhotoImage:
+    """A picture from a file, filling a rounded box."""
+    with Image.open(source) as image:
+        fitted = ImageOps.fit(image.convert("RGBA"), (px(size), px(height or size)), Image.LANCZOS)
+    back = Image.new("RGBA", fitted.size, look.P.tint)
+    back.alpha_composite(fitted)
+    return ImageTk.PhotoImage(art.round_corners(back, px(8)), master=widget)
 
 
 def button(parent, text: str, command, kind: str = "", picture: str = "", **options) -> ttk.Button:
@@ -315,7 +333,7 @@ class Toast(tk.Frame):
         super().destroy()
 
 
-def popup(widget: tk.Misc, rows: list, event: tk.Event | None = None) -> tk.Menu:
+def popup(widget: tk.Misc, rows: list, event: tk.Event | None = None, at: tuple[int, int] | None = None) -> tk.Menu:
     """rows: (text, command) pairs, or None for a line between groups"""
     menu = tk.Menu(widget, tearoff=False, font=font(14))
     for row in rows:
@@ -323,7 +341,7 @@ def popup(widget: tk.Misc, rows: list, event: tk.Event | None = None) -> tk.Menu
             menu.add_separator()
         else:
             menu.add_command(label=row[0], command=row[1])
-    x, y = (event.x_root, event.y_root) if event else (widget.winfo_rootx(),
+    x, y = at or (event.x_root, event.y_root) if at or event else (widget.winfo_rootx(),
                                                        widget.winfo_rooty() + widget.winfo_height())
     menu.tk_popup(x, y)
     return menu

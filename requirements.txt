@@ -1,1 +1,4 @@
 pillow
+fpdf2
+segno
+anthropic

@@ -4,12 +4,12 @@ from __future__ import annotations
 import re
 import tkinter as tk
 from datetime import date
-from tkinter import ttk
+from tkinter import filedialog, ttk
 
 from PIL import Image, ImageDraw, ImageTk
 
 from .. import i18n
-from ..core import amounts, pantry
+from ..core import amounts, barcode, pantry
 from ..core.foods import PLACES
 from ..core.model import Recipe, Stock
 from ..core.planner import add_lines
@@ -52,6 +52,7 @@ class KitchenPage(ttk.Frame):
         row.pack(fill="x", padx=(0, px(16)))
         self.entry = ttk.Entry(row, font=font(15), width=10)
         kit.button(row, t("add"), self.add, "Primary").pack(side="right", padx=(px(8), 0))
+        kit.icon_button(row, "barcode", t("code.title"), lambda: BarcodeDialog(self), size=22).pack(side="right", padx=(px(4), 0))
         self.entry.pack(side="left", fill="x", expand=True)
         kit.hint(self.entry, t("kitchen.add"))
         self.entry.bind("<Return>", lambda e: self.add())
@@ -308,6 +309,92 @@ class StockDialog(kit.Dialog):
         self.page.store.save()
         self.destroy()
         self.page.refresh()
+
+
+class BarcodeDialog(kit.Dialog):
+    """A number or a photo of the bars gives the name; unknown products are asked for once."""
+
+    def __init__(self, page: KitchenPage):
+        super().__init__(page.app, t("code.title"))
+        self.page, self.store = page, page.store
+        ttk.Label(self.body, text=t("code.number")).pack(anchor="w", pady=(0, px(4)))
+        row = ttk.Frame(self.body)
+        row.pack(fill="x")
+        self.number = ttk.Entry(row, width=20, font=font(16))
+        self.number.pack(side="left")
+        self.number.bind("<Return>", lambda e: self.look_up())
+        kit.button(row, t("code.find"), self.look_up).pack(side="left", padx=px(8))
+        kit.button(row, t("code.photo"), self.choose, "Quiet", "photo").pack(side="left")
+        self.note = ttk.Label(self.body, wraplength=px(460), justify="left")
+        self.note.pack(anchor="w", pady=(px(8), 0))
+        ttk.Label(self.body, text=t("name")).pack(anchor="w", pady=(px(8), px(4)))
+        self.name = ttk.Entry(self.body, font=font(14))
+        self.name.pack(fill="x")
+        self.name.bind("<Return>", lambda e: self.go())
+        ttk.Label(self.body, text=t("code.credit"), style="Small.TLabel", wraplength=px(460)).pack(
+            anchor="w", pady=(px(12), 0))
+        self.action(t("add"), self.go, "Primary")
+        self.action(t("close"), self.destroy, "Quiet")
+        self.open(self.number)
+
+    def say(self, text: str, color: str = "") -> None:
+        self.note.configure(text=text, foreground=color or look.P.muted)
+
+    def choose(self) -> None:
+        name = filedialog.askopenfilename(parent=self, title=t("code.photo"),
+                                          filetypes=[(t("code.photo"), "*.jpg *.jpeg *.png *.webp *.bmp")])
+        if name:
+            self.read(name)
+
+    def read(self, name: str) -> None:
+        def got(code: str) -> None:
+            if not code:
+                self.say(t("code.unread"), look.P.danger)
+                return
+            self.number.delete(0, "end")
+            self.number.insert(0, code)
+            self.look_up()
+        self.say(t("net.wait"))
+        self.page.app.work(self, lambda: barcode.read(name), got, lambda problem: self.say(t("photo.bad"), look.P.danger))
+
+    def code(self) -> str:
+        return "".join(self.number.get().split())
+
+    def look_up(self) -> None:
+        code = self.code()
+        if not barcode.is_valid(code):
+            self.say(t("code.bad"), look.P.danger)
+            return
+
+        def got(name: str) -> None:
+            self.name.delete(0, "end")
+            self.name.insert(0, name)
+            self.say("" if name else t("code.unknown"))
+            self.name.focus_set()
+
+        def failed(problem: Exception) -> None:
+            self.page.app.report(problem)
+            self.say(t("code.unknown"))
+        known = self.store.get("barcodes", {}).get(code)
+        if known:
+            got(known)
+        else:
+            self.say(t("net.wait"))
+            self.page.app.work(self, lambda: barcode.product(code), got, failed)
+
+    def go(self) -> None:
+        name, code = self.name.get().strip(), self.code()
+        if not name:
+            self.look_up()
+            return
+        if barcode.is_valid(code):
+            self.store.settings["barcodes"] = {**self.store.get("barcodes", {}), code: name}
+        self.store.put(pantry.make(name))
+        self.page.refresh()
+        self.number.delete(0, "end")
+        self.name.delete(0, "end")
+        self.say(t("act.stocked", names=name), look.P.lunch)
+        self.number.focus_set()
 
 
 class CookableDialog(kit.Dialog):

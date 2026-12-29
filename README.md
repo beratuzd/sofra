@@ -1,8 +1,8 @@
 # Sofra
 
-Tarif, yemek planı ve market listesi uygulaması. Python ve tkinter ile yazıldı, her şey kendi bilgisayarında kalır.
+Tarif, yemek planı ve market listesi uygulaması. Python ve tkinter ile yazıldı, verilerin kendi bilgisayarında durur.
 
-A recipe, meal plan and shopping app in Python and tkinter. Everything stays on your computer.
+A recipe, meal plan and shopping app in Python and tkinter. Your data is kept on your computer.
 
 ## Özellikler
 
@@ -21,9 +21,16 @@ A recipe, meal plan and shopping app in Python and tkinter. Everything stays on 
 - **Beslenme:** tariflerin tahmini değerleri, günlük, hedefler, son yedi gün. Sağlık önerisi değildir.
 - **Alerjiler:** dokuz alerjen ve kendi kelimelerin için uyarı; malzemelerin yerine ne konabileceği.
   Yalnızca malzeme adlarına bakılır, etiketleri kendin kontrol etmelisin.
+- **Tarif alma:** TheMealDB'de arama, bir tarif sayfasının adresi, yapıştırılan metin ya da başka bir Sofra'nın dosyası
+- **Paylaşma:** PDF, düz yazı, e-posta, tarif dosyası; market listesi için telefona QR kod ya da aynı Wi-Fi'da canlı bağlantı
+- **Barkod:** numaradan ya da fotoğraftan ürün ekleme
+- **Sesli okuma:** pişirme modunda adımları bilgisayarın kendi sesiyle okur
+- **Yazılı komutlar (Türkçe ve İngilizce, internetsiz):** "salıya menemen ekle", "10 dakikalık sayaç kur", "ne pişirebilirim?"
+- **Yapay zekâ yardımcısı (isteğe bağlı, kendi anahtarınla):** Claude, Gemini, Groq, OpenRouter ya da OpenAI biçimini
+  konuşan başka bir hizmet. Tarif arar, plan yapar, listeye ekler, dolabının fotoğrafından fikir verir. Hiçbir şey silemez.
 - **Beş dil:** Türkçe, English, Deutsch, Français, Español
 - **Açık ve koyu tema**, ya da bilgisayarla aynı
-- **Yedek alma ve geri yükleme**
+- **Yedek alma ve geri yükleme**, ayrıca her gün kendiliğinden
 
 ## Çalıştırma
 
@@ -45,13 +52,30 @@ python3 -m venv .venv
 
 Veriler ev klasöründeki `.sofra-defter` içinde durur. Başka bir klasör için `SOFRA_DATA` değişkenini ayarla.
 
+## İnternete ne gider?
+
+Program internetsiz de çalışır. Yalnızca şu durumlarda bir şey gönderilir:
+
+| Ne zaman | Nereye | Ne |
+|---|---|---|
+| Keşfet sayfasında arama | themealdb.com | Aradığın kelime |
+| Tarif sayfasındaki malzeme resimleri (kapatılabilir) | themealdb.com | Malzemelerin İngilizce adları |
+| Siteden tarif alma | Yazdığın site | Sayfa isteği |
+| Barkod | openfoodfacts.org | Barkod numarası |
+| Yapay zekâ yardımcısı (sen açarsan) | Seçtiğin hizmet | Yazdıkların ve yanıt için gereken tarif, plan, dolap bilgileri |
+
+Yapay zekâ anahtarı `secrets.json` dosyasında durur, yedeklere ve tarif dosyalarına girmez.
+
+TheMealDB için sitenin geliştirme ve öğrenme amaçlı `1` anahtarı kullanılır. Programı bir uygulama mağazasında
+yayınlayacaksan kendi anahtarını alman gerekir.
+
 ## Testler
 
 ```
 python -m unittest discover -s tests -t .
 ```
 
-Testler geçici klasörlerde çalışır, kendi tariflerine dokunmaz.
+Testler geçici klasörlerde ve internetsiz çalışır, kendi tariflerine dokunmaz.
 
 ## Dosyalar
 

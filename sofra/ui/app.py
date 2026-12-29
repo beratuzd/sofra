@@ -1,14 +1,18 @@
 """The window: menu on the left, a page on the right, timers at the bottom."""
 from __future__ import annotations
 
+import queue
 import sys
+import threading
 import tkinter as tk
 from tkinter import messagebox, ttk
 
 from PIL import ImageTk
 
 from .. import i18n
-from ..core import budget, samples
+from ..core import budget, net, samples
+from ..core.actions import Actions
+from ..core.assistant import Session
 from ..core.durations import clock
 from ..core.model import Recipe, ShopList
 from ..core.store import Store
@@ -18,7 +22,21 @@ from . import art, kit, look
 from .look import px
 
 
-TABS = ("recipes", "plan", "market", "kitchen", "budget", "food", "settings")
+TABS = ("recipes", "discover", "plan", "market", "kitchen", "budget", "food", "chat", "settings")
+
+
+def is_open(widget: tk.Misc) -> bool:
+    """Still the same widget: Tk may give a closed one's name to another."""
+    try:
+        return bool(widget.winfo_exists()) and widget.nametowidget(str(widget)) is widget
+    except (tk.TclError, KeyError):
+        return False
+
+
+def explain(problem: Exception) -> str:
+    if isinstance(problem, net.NetError):
+        return t(f"net.{problem.kind}", status=problem.status)
+    return t("error", text=problem)
 
 
 class App(tk.Tk):
@@ -47,10 +65,17 @@ class App(tk.Tk):
         self.minsize(min(px(1000), width), min(px(640), height))
         kit.install_wheel(self)
         self.protocol("WM_DELETE_WINDOW", self.leave)
+        self.actions = Actions(self.store, lambda recipe: self.go("recipe", recipe=recipe.id), self.start_timer,
+                               self.current_list, self.names)
+        self.session = Session(self.actions)
+        self._answers: queue.SimpleQueue = queue.SimpleQueue()
+        self._waiting = 0
         self._build()
         self._tick()
         if self.store.recovered:
             self.say(t("data.recovered"))
+        elif not self.store.is_new:
+            self._next_backup = self.after(2500, self._backup)
 
     def _build(self) -> None:
         self.menu = ttk.Frame(self, style="Menu.TFrame", padding=(px(12), px(18)))
@@ -98,8 +123,10 @@ class App(tk.Tk):
             self.open(name, **options)
 
     def open(self, name: str, **options) -> None:
+        from .chat import ChatPage
         from .cooking import CookPage
         from .diary import FoodPage
+        from .discover import DiscoverPage
         from .editor import EditPage
         from .kitchen import KitchenPage
         from .market import MarketPage
@@ -110,7 +137,7 @@ class App(tk.Tk):
         from .settings import SettingsPage
         kinds = {"recipes": RecipesPage, "recipe": RecipePage, "edit": EditPage, "cook": CookPage,
                  "plan": PlanPage, "market": MarketPage, "kitchen": KitchenPage, "budget": BudgetPage,
-                 "food": FoodPage, "settings": SettingsPage}
+                 "food": FoodPage, "discover": DiscoverPage, "chat": ChatPage, "settings": SettingsPage}
         if self.page:
             self.page.destroy()
         self.where = (name, options)
@@ -141,6 +168,38 @@ class App(tk.Tk):
             self.say(t("error", text=value))
         except tk.TclError:
             messagebox.showerror("Sofra", str(value))
+
+    def _backup(self) -> None:
+        try:
+            self.store.daily_backup()
+        except OSError:
+            self.say(t("set.auto.failed"), t("nav.settings"), lambda: self.go("settings"))
+
+    # slow work, such as the internet, happens in another thread
+    def work(self, owner: tk.Misc, job, done, failed=None) -> None:
+        """Run `job()` aside, then `done(result)` or `failed(problem)` here, unless `owner` was closed meanwhile."""
+        def run() -> None:
+            try:
+                answer = (owner, done, job())
+            except Exception as problem:
+                answer = (owner, failed or self.report, problem)
+            self._answers.put(answer)
+        self._waiting += 1
+        threading.Thread(target=run, daemon=True).start()
+        if self._waiting == 1:
+            self._next_look = self.after(40, self._collect)
+
+    def _collect(self) -> None:
+        while not self._answers.empty():
+            owner, command, value = self._answers.get()
+            self._waiting -= 1
+            if is_open(owner):
+                command(value)
+        if self._waiting:
+            self._next_look = self.after(40, self._collect)
+
+    def report(self, problem: Exception) -> None:
+        self.say(explain(problem))
 
     # what the pages share
     def current_list(self) -> ShopList:
@@ -247,7 +306,9 @@ class App(tk.Tk):
         self._next_tick = self.after(250, self._tick)
 
     def destroy(self) -> None:
-        self.after_cancel(self._next_tick)
+        for name in ("_next_tick", "_next_look", "_next_backup"):
+            if hasattr(self, name):
+                self.after_cancel(getattr(self, name))
         super().destroy()
 
 

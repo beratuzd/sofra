@@ -16,33 +16,49 @@ _LOOSE = {"egg", "sausage", "wrap", "baking_powder", "vanilla", "yeast", "stock"
           "pickles"}
 
 
-def estimate(name: str, amount: str = "", aisle: str = "other") -> float:
+def learn(store: Store, expense: Expense) -> None:
+    """Remember what was really paid, so that the next estimate starts from that."""
+    food = foods.find(expense.name)
+    weight = _weight(food, expense.name, expense.amount) if food else None
+    if food and weight and expense.price > 0:
+        known = dict(store.get("paid", {}))
+        known[food.key] = round(expense.price / weight * 1000, 2)
+        store.settings["paid"] = known
+
+
+def _weight(food, name: str, amount: str) -> float:
+    """Grams that have to be bought for an amount."""
+    line = amounts.parse(f"{amount} {name}")
+    weight = foods.grams(line, food) if amount else None
+    if food.pack and line.low and not line.unit and food.key not in _LOOSE:
+        return float(line.low) * food.pack  # "2 bread" on a list means two loaves
+    if food.pack:
+        return max(1, math.ceil((weight or 1) / food.pack * .95)) * food.pack
+    return weight or max(food.piece, 500)
+
+
+def estimate(name: str, amount: str = "", aisle: str = "other", paid: dict | None = None) -> float:
     """A rough shelf price in lira. Packed food is charged by whole packs: nobody buys a spoon of cumin."""
     food = foods.find(name)
     if not food:
         return float(_PLAIN.get(aisle, 80))
-    line = amounts.parse(f"{amount} {name}")
-    weight = foods.grams(line, food) if amount else None
-    if food.pack and line.low and not line.unit and food.key not in _LOOSE:
-        weight = float(line.low) * food.pack  # "2 bread" on a list means two loaves
-    elif food.pack:
-        weight = max(1, math.ceil((weight or 1) / food.pack - .05)) * food.pack
-    price = (weight or max(food.piece, 500)) / 1000 * food.price
+    price = _weight(food, name, amount) / 1000 * (paid or {}).get(food.key, food.price)
     return float(max(5, round(price)))
 
 
 def charge(store: Store, shop: ShopList) -> None:
     """Bring the expenses in line with a list: new things are added, changed amounts priced again,
     and things taken off before they were bought are refunded."""
+    paid = store.get("paid", {})
     linked = {e.item: e for e in store.expenses.values() if e.item}
     for item in shop.items:
         expense = linked.get(item.id)
         if expense is None:
             expense = Expense(date.today().isoformat(), item.name, 0, item=item.id, guessed=True)
             store.expenses[expense.id] = expense
-            expense.price = estimate(item.name, item.amount, item.aisle)
+            expense.price = estimate(item.name, item.amount, item.aisle, paid)
         elif expense.guessed and (expense.name, expense.amount) != (item.name, item.amount):
-            expense.price = estimate(item.name, item.amount, item.aisle)
+            expense.price = estimate(item.name, item.amount, item.aisle, paid)
         expense.name, expense.amount, expense.aisle = item.name, item.amount, item.aisle
     on_lists = {i.id for row in store.lists.values() for i in row.items} | {i.id for i in shop.items}
     for item_id, expense in linked.items():

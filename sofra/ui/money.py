@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import tkinter as tk
+import webbrowser
 from datetime import date, timedelta
 from tkinter import ttk
+from urllib.parse import quote
 
 from .. import i18n
-from ..core import budget
+from ..core import budget, foods
 from ..core.aisles import AISLES
 from ..core.model import Expense
 from ..i18n import money, t
@@ -135,6 +137,7 @@ class ExpenseDialog(kit.Dialog):
         ttk.Label(self.body, text=t("shop.aisle")).pack(anchor="w", pady=(px(10), px(4)))
         kit.choice(self.body, {a: t(f"aisle.{a}") for a in AISLES}, self.aisle,
                    lambda a: setattr(self, "aisle", a)).pack(anchor="w")
+        kit.button(self.body, t("price.look"), self.look, "Quiet", "search").pack(anchor="w", pady=(px(8), 0))
         self.problem = ttk.Label(self.body, text=t("budget.bad"), style="Danger.TLabel")
         self.action(t("save"), self.go, "Primary")
         self.action(t("cancel"), self.destroy, "Quiet")
@@ -142,6 +145,13 @@ class ExpenseDialog(kit.Dialog):
         field = self.fields["price" if expense else "name"]
         field.select_range(0, "end")
         self.open(field)
+
+    def look(self) -> None:
+        """Open the public price comparison site; its terms do not allow programs to copy its prices."""
+        food = foods.find(self.fields["name"].get())
+        name = food.name("tr") if food else self.fields["name"].get().strip()
+        if name:
+            webbrowser.open("https://marketfiyati.org.tr/ara?q=" + quote(name))
 
     def go(self) -> None:
         name, price = self.fields["name"].get().strip(), i18n.read_number(self.fields["price"].get())
@@ -153,6 +163,7 @@ class ExpenseDialog(kit.Dialog):
             return
         row = self.expense or Expense(self.page.keep["day"].isoformat(), name, price)
         row.name, row.price, row.aisle, row.guessed = name, price, self.aisle, False
+        budget.learn(self.page.store, row)
         self.page.store.put(row)
         self.destroy()
         self.page.refresh()

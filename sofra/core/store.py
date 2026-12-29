@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import zipfile
+from datetime import date
 from pathlib import Path
 
 from .model import Category, Eaten, Expense, Meal, Menu, Recipe, ShopList, Stock, new_id
@@ -78,6 +80,29 @@ class Store:
     def set(self, key: str, value) -> None:
         self.settings[key] = value
         self.save()
+
+    # API keys live in a file of their own, which no backup or recipe file contains
+    @property
+    def _secrets(self) -> Path:
+        return self.folder / "secrets.json"
+
+    def secret(self, name: str) -> str:
+        try:
+            return str(json.loads(self._secrets.read_text("utf-8")).get(name, ""))
+        except (OSError, ValueError, AttributeError):
+            return ""
+
+    def set_secret(self, name: str, value: str) -> None:
+        try:
+            data = dict(json.loads(self._secrets.read_text("utf-8")))
+        except (OSError, ValueError, TypeError):
+            data = {}
+        data[name] = value
+        fresh = self._secrets.with_suffix(".new")
+        fresh.unlink(missing_ok=True)
+        with os.fdopen(os.open(fresh, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as file:
+            json.dump({k: v for k, v in data.items() if v}, file)
+        os.replace(fresh, self._secrets)
 
     # recipes
     def delete_recipe(self, recipe: Recipe) -> None:
@@ -160,6 +185,27 @@ class Store:
             archive.write(self.file, "sofra.json")
             for photo in self.photos.iterdir():
                 archive.write(photo, f"photos/{photo.name}")
+
+    @property
+    def backup_folder(self) -> Path:
+        return Path(self.get("backup_folder") or self.folder / "backups")
+
+    def daily_backup(self, today: date | None = None) -> Path | None:
+        """At most one a day; the newest five are kept. Files with other names are never touched."""
+        if not self.get("auto_backup", True):
+            return None
+        folder = self.backup_folder
+        folder.mkdir(parents=True, exist_ok=True)
+        target = folder / f"sofra-{(today or date.today()).isoformat()}.zip"
+        if target.exists():
+            return None
+        fresh = target.with_suffix(".part")
+        self.backup(fresh)
+        os.replace(fresh, target)
+        old = sorted(p for p in folder.glob("sofra-*.zip") if re.fullmatch(r"sofra-\d{4}-\d\d-\d\d\.zip", p.name))
+        for path in old[:-5]:
+            path.unlink(missing_ok=True)
+        return target
 
     def restore(self, source: str | Path) -> None:
         """Replace everything with a backup. The file is checked before anything changes."""

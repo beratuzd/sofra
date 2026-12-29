@@ -7,7 +7,9 @@ import tkinter as tk
 from fractions import Fraction
 from tkinter import ttk
 
+from .. import i18n
 from ..core import amounts
+from ..core.speech import Speaker
 from ..i18n import t
 from . import kit, look
 from .look import font, px
@@ -53,6 +55,11 @@ class CookPage(ttk.Frame):
         bar.pack(fill="x")
         kit.button(bar, t("back"), self.leave, "Quiet", "back").pack(side="left")
         ttk.Label(bar, text=self.recipe.name, style="Head.TLabel").pack(side="left", padx=px(12))
+        self.speaker = Speaker()
+        self.bind("<Destroy>", lambda e: self.speaker.stop() if e.widget is self else None, add="+")
+        self.aloud = kit.icon_button(bar, "speaker", t("read.on"), self._switch_voice, size=22)
+        self._paint_voice()
+        self.aloud.pack(side="right", padx=(px(6), 0))
         kit.segments(bar, {"one": t("cook.one"), "all": t("cook.whole")}, self.keep.get("mode", "one"),
                      self._mode).pack(side="right")
         body = ttk.Frame(self)
@@ -96,6 +103,25 @@ class CookPage(ttk.Frame):
                 label.bind(event, cross)
             label.pack(fill="x", pady=px(2))
 
+    def _paint_voice(self) -> None:
+        color = look.P.accent if self.keep.get("aloud") else look.P.muted
+        self.aloud.configure(image=kit.icon(self, "speaker", 22, color))
+
+    def _switch_voice(self) -> None:
+        self.keep["aloud"] = not self.keep.get("aloud")
+        self._paint_voice()
+        if self.keep["aloud"]:
+            self._read()
+        else:
+            self.speaker.stop()
+
+    def _read(self) -> None:
+        step = amounts.convert_oven(self.recipe.steps[self.step], self.units)
+        if not self.speaker.say(step, i18n.language):
+            self.keep["aloud"] = False
+            self._paint_voice()
+            self.app.say(t("read.none"))
+
     def _mode(self, mode: str) -> None:
         self.keep["mode"] = mode
         self.draw()
@@ -109,6 +135,8 @@ class CookPage(ttk.Frame):
         elif step >= 0:
             self.step = self.keep["step"] = step
             self.draw()
+            if self.keep.get("aloud"):
+                self._read()
 
     def leave(self) -> None:
         self.app.open("recipe", recipe=self.recipe.id)

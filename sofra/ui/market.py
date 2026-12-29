@@ -11,7 +11,7 @@ from ..core.model import Item, ShopList
 from ..core.planner import add_lines
 from ..core.text import fold
 from ..i18n import money, t
-from . import kit, look
+from . import kit, look, phone
 from .look import font, px
 
 
@@ -175,7 +175,8 @@ class MarketPage(ttk.Frame):
             self.store.save()
             self.app.open("market")
         self.menu = kit.popup(self.more, [
-            (t("shop.put.away"), self.put_away), (t("shop.clear"), self.clear), (t("shop.copy"), self.copy), None,
+            (t("shop.put.away"), self.put_away), (t("shop.clear"), self.clear), (t("shop.copy"), self.copy),
+            (t("phone.title"), lambda: phone.open_dialog(self)), None,
             (t("rename"), lambda: kit.ask_name(self, t("rename"), rename, self.shop.name)),
             (t("delete"), lambda: kit.confirm(self, t("shop.delete.ask", name=self.shop.name), t("delete"), delete))])
 
