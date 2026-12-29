@@ -15,6 +15,12 @@ A recipe, meal plan and shopping app in Python and tkinter. Everything stays on 
 - **Sayaçlar:** aynı anda istediğin kadar
 - **Yemek planı:** hafta ve ay görünümü, sürükle bırak, tekrar kullanılabilen menüler, takvime aktarma (.ics)
 - **Market listesi:** birden çok liste, reyona ya da tarife göre gruplama, aynı malzemeleri toplama
+- **Dolap:** açılıp kapanan buzdolabı ve kiler, raflar, kalan güne göre renkler, tahmini son günler
+- **Öneriler:** dolaptakilerle ne pişer, bitmek üzere olanları hangi tarif kurtarır, "bugün ne yesek" çarkı
+- **Bütçe:** haftalık ya da aylık, market listesinden kendiliğinden hesaplanır; ödenen fiyat düzeltilebilir
+- **Beslenme:** tariflerin tahmini değerleri, günlük, hedefler, son yedi gün. Sağlık önerisi değildir.
+- **Alerjiler:** dokuz alerjen ve kendi kelimelerin için uyarı; malzemelerin yerine ne konabileceği.
+  Yalnızca malzeme adlarına bakılır, etiketleri kendin kontrol etmelisin.
 - **Beş dil:** Türkçe, English, Deutsch, Français, Español
 - **Açık ve koyu tema**, ya da bilgisayarla aynı
 - **Yedek alma ve geri yükleme**

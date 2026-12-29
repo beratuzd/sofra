@@ -80,7 +80,9 @@ class PlanPage(ttk.Frame):
             self.go_to((day.replace(day=15) + timedelta(days=30 * by)).replace(day=1))
 
     def shop(self) -> None:
-        count = planner.shop_for(self.store, self.app.current_list(), self.week, **self.app.names())
+        shop = self.app.current_list()
+        count = planner.shop_for(self.store, shop, self.week, **self.app.names())
+        self.app.charge(shop)
         if count:
             self.app.say(t("shop.added", n=count), t("nav.market"), lambda: self.app.go("market"))
         else:

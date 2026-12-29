@@ -7,10 +7,11 @@ import shutil
 import zipfile
 from pathlib import Path
 
-from .model import Category, Meal, Menu, Recipe, ShopList, new_id
+from .model import Category, Eaten, Expense, Meal, Menu, Recipe, ShopList, Stock, new_id
 from .text import fold
 
-KINDS = {"recipes": Recipe, "categories": Category, "meals": Meal, "menus": Menu, "lists": ShopList}
+KINDS = {"recipes": Recipe, "categories": Category, "meals": Meal, "menus": Menu, "lists": ShopList,
+         "pantry": Stock, "expenses": Expense, "eaten": Eaten}
 
 
 def default_folder() -> Path:
@@ -29,6 +30,9 @@ class Store:
         self.meals: dict[str, Meal] = {}
         self.menus: dict[str, Menu] = {}
         self.lists: dict[str, ShopList] = {}
+        self.pantry: dict[str, Stock] = {}
+        self.expenses: dict[str, Expense] = {}
+        self.eaten: dict[str, Eaten] = {}
         self.is_new = not self.file.exists()
         self.recovered = False
         self._read()

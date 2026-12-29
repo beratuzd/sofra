@@ -173,6 +173,125 @@ aisle.drinks | İçecek | Drinks | Getränke | Boissons | Bebidas
 aisle.household | Temizlik ve ev | Household | Haushalt | Maison | Hogar
 aisle.other | Diğer | Other | Sonstiges | Autres | Otros
 
+nav.kitchen | Dolap | Pantry | Vorrat | Provisions | Despensa
+nav.budget | Bütçe | Budget | Budget | Budget | Presupuesto
+nav.food | Beslenme | Nutrition | Ernährung | Nutrition | Nutrición
+place.fridge | Buzdolabı | Fridge | Kühlschrank | Réfrigérateur | Nevera
+place.cupboard | Kiler | Cupboard | Schrank | Placard | Armario
+place.fridge.vegetables | Sebzelik | Vegetables | Gemüse | Légumes | Verduras
+place.fridge.fruit | Meyve | Fruit | Obst | Fruits | Fruta
+place.fridge.dairy | Süt ve yumurta | Dairy and eggs | Milch und Eier | Crèmerie | Lácteos y huevos
+place.fridge.meat | Et ve balık | Meat and fish | Fleisch und Fisch | Viande et poisson | Carne y pescado
+place.fridge.door | Kapak rafı | Door | Türfach | Porte | Puerta
+place.freezer | Buzluk | Freezer | Gefrierfach | Congélateur | Congelador
+place.cupboard.grains | Makarna, pirinç, ekmek | Pasta, rice, bread | Nudeln, Reis, Brot | Pâtes, riz, pain | Pasta, arroz, pan
+place.cupboard.legumes | Bakliyat | Legumes | Hülsenfrüchte | Légumes secs | Legumbres
+place.cupboard.baking | Un ve pasta malzemesi | Baking | Backzutaten | Pâtisserie | Repostería
+place.cupboard.oils | Yağ ve sirke | Oil and vinegar | Öl und Essig | Huile et vinaigre | Aceite y vinagre
+place.cupboard.spices | Baharat | Spices | Gewürze | Épices | Especias
+place.cupboard.snacks | Atıştırmalık ve tatlı | Snacks and sweets | Snacks und Süßes | En-cas et sucré | Dulces y aperitivos
+place.cupboard.other | Diğer | Other | Sonstiges | Autres | Otros
+kitchen.all | Hepsi | Everything | Alles | Tout | Todo
+kitchen.add | Evde ne var? Örneğin: 1 l süt | What do you have? For example: 1 l milk | Was ist da? Zum Beispiel: 1 l Milch | Qu'avez-vous ? Par exemple : 1 l de lait | ¿Qué tienes? Por ejemplo: 1 l de leche
+kitchen.empty | Burada bir şey yok. | Nothing here. | Hier ist nichts. | Rien ici. | No hay nada aquí.
+kitchen.none | Dolap boş. Yukarıdan ekle ya da market listesinde aldıklarını dolaba taşı. | The pantry is empty. Add something above, or move bought items here from a shopping list. | Der Vorrat ist leer. Füge oben etwas hinzu oder räume Gekauftes aus der Einkaufsliste ein. | Le placard est vide. Ajoutez un article ou rangez vos achats depuis une liste. | La despensa está vacía. Añade algo arriba o guarda aquí lo comprado.
+kitchen.open | Aç | Open | Öffnen | Ouvrir | Abrir
+kitchen.items | {n} ürün | Items: {n} | Artikel: {n} | Articles : {n} | Productos: {n}
+kitchen.place | Raf | Shelf | Fach | Étagère | Estante
+kitchen.bought | Alındığı gün | Bought on | Gekauft am | Acheté le | Comprado el
+kitchen.expires | Son gün | Best before | Haltbar bis | À consommer avant | Consumir antes de
+kitchen.date.hint | GG.AA.YYYY, boş bırakırsan tahmin edilir | DD.MM.YYYY, left empty it is estimated | TT.MM.JJJJ, leer wird geschätzt | JJ.MM.AAAA, estimé si vide | DD.MM.AAAA, se estima si está vacío
+kitchen.date.bad | Tarihi 31.12.2026 gibi yaz. | Write the date like 31.12.2026. | Datum bitte wie 31.12.2026 schreiben. | Écrivez la date comme 31.12.2026. | Escribe la fecha como 31.12.2026.
+kitchen.days | {n} gün | {n} days | {n} Tage | {n} jours | {n} días
+kitchen.today | Bugün | Today | Heute | Aujourd'hui | Hoy
+kitchen.tomorrow | Yarın | Tomorrow | Morgen | Demain | Mañana
+kitchen.past | Tarihi geçti | Past its date | Abgelaufen | Date dépassée | Caducado
+kitchen.guess | tahmini | estimated | geschätzt | estimé | estimado
+kitchen.plus3 | +3 gün | +3 days | +3 Tage | +3 jours | +3 días
+kitchen.plus7 | +1 hafta | +1 week | +1 Woche | +1 semaine | +1 semana
+kitchen.note | Tahmini tarihler yalnızca hatırlatmadır. Paketin üstündeki tarih geçerlidir. | Estimated dates are only a reminder. The date on the package counts. | Geschätzte Daten sind nur eine Erinnerung. Es gilt das Datum auf der Packung. | Les dates estimées ne sont qu'un rappel. Fiez-vous à l'emballage. | Las fechas estimadas son solo un recordatorio. Vale la del envase.
+kitchen.tobuy | Listeye ekle | Add to list | Auf die Liste | Ajouter à la liste | Añadir a la lista
+shop.put.away | Alınanları dolaba taşı | Move bought items to pantry | Gekauftes einräumen | Ranger les achats | Guardar lo comprado
+shop.put.done | {n} ürün dolaba taşındı | {n} moved to the pantry | {n} eingeräumt | {n} rangés | {n} guardados
+shop.put.none | Önce aldıklarını işaretle. | Tick what you bought first. | Hake zuerst Gekauftes ab. | Cochez d'abord vos achats. | Marca primero lo comprado.
+
+cookable.title | Ne pişirebilirim? | What can I cook? | Was kann ich kochen? | Que puis-je cuisiner ? | ¿Qué puedo cocinar?
+cookable.none | Dolaptakilerle eşleşen tarif yok. Önce Dolap sayfasına evdekileri ekle. | No recipe matches your pantry. Add what you have on the Pantry page first. | Kein Rezept passt zum Vorrat. Trage zuerst ein, was da ist. | Aucune recette ne correspond. Remplissez d'abord le placard. | Ninguna receta coincide. Añade primero lo que tienes.
+cookable.have | {n}/{all} malzeme evde | {n} of {all} at home | {n} von {all} da | {n} sur {all} à la maison | {n} de {all} en casa
+cookable.missing | Eksik: {names} | Missing: {names} | Fehlt: {names} | Manque : {names} | Falta: {names}
+cookable.saves | Kurtarır: {names} | Uses up: {names} | Verbraucht: {names} | À utiliser : {names} | Aprovecha: {names}
+wheel.title | Bugün ne yesek? | What should we eat today? | Was essen wir heute? | On mange quoi aujourd'hui ? | ¿Qué comemos hoy?
+wheel.spin | Çevir | Spin | Drehen | Tourner | Girar
+wheel.time.any | Süre fark etmez | Any time | Zeit egal | Peu importe la durée | Cualquier duración
+wheel.time | En çok {time} | Up to {time} | Höchstens {time} | {time} au plus | Hasta {time}
+wheel.none | Bu seçime uyan tarif yok. | No recipe fits this choice. | Kein Rezept passt dazu. | Aucune recette ne convient. | Ninguna receta encaja.
+wheel.open | Tarifi aç | Open recipe | Rezept öffnen | Ouvrir la recette | Abrir receta
+notice.title | Yakında bitmesi gerekenler | Use these soon | Bald verbrauchen | À utiliser bientôt | Para usar pronto
+notice.recipes | Bunlarla pişir: | Cook with them: | Damit kochen: | À cuisiner : | Cocina con esto:
+notice.hide | Bugün gösterme | Hide for today | Heute ausblenden | Masquer aujourd'hui | Ocultar hoy
+
+budget.left | Kalan | Left | Übrig | Reste | Queda
+budget.over | Bütçe aşıldı | Over budget | Über dem Budget | Budget dépassé | Presupuesto superado
+budget.spent | {spent} harcandı, bütçe {total} | {spent} spent of {total} | {spent} von {total} ausgegeben | {spent} dépensés sur {total} | {spent} gastados de {total}
+budget.unset | Bütçe belirlenmedi | No budget set | Kein Budget festgelegt | Aucun budget défini | Sin presupuesto
+budget.set | Bütçe belirle | Set budget | Budget festlegen | Définir le budget | Fijar presupuesto
+budget.amount | Tutar | Amount | Betrag | Montant | Importe
+budget.period | Süre | Period | Zeitraum | Période | Periodo
+budget.week | Haftalık | Weekly | Wöchentlich | Par semaine | Semanal
+budget.month | Aylık | Monthly | Monatlich | Par mois | Mensual
+budget.by | Reyonlara göre | By aisle | Nach Abteilung | Par rayon | Por pasillo
+budget.items | Harcamalar | Expenses | Ausgaben | Dépenses | Gastos
+budget.none | Bu dönemde harcama yok. Market listesine eklenenler burada görünür. | No expenses in this period. Things you add to a shopping list appear here. | Keine Ausgaben in diesem Zeitraum. Einträge der Einkaufsliste erscheinen hier. | Aucune dépense. Les articles de vos listes apparaissent ici. | Sin gastos en este periodo. Lo que añadas a una lista aparece aquí.
+budget.extra | Harcama ekle | Add expense | Ausgabe hinzufügen | Ajouter une dépense | Añadir gasto
+budget.guess | tahmini | estimated | geschätzt | estimé | estimado
+budget.paid | Ödediğin fiyat | Price you paid | Bezahlter Preis | Prix payé | Precio pagado
+budget.not.bought | Almadım | Didn't buy | Nicht gekauft | Pas acheté | No lo compré
+budget.bad | Sıfırdan büyük bir tutar yaz. | Enter an amount above zero. | Gib einen Betrag über null ein. | Saisissez un montant supérieur à zéro. | Escribe un importe mayor que cero.
+budget.note | Tahmini fiyatlar kabaca hesaplanır. Fişteki tutarı yazarsan bütçe doğru olur. | Estimated prices are rough. Type in what you paid to keep the budget right. | Geschätzte Preise sind grob. Trage den bezahlten Preis ein. | Les prix estimés sont approximatifs. Saisissez le prix payé. | Los precios estimados son aproximados. Escribe lo que pagaste.
+budget.list | Liste tutarı: {total} | List total: {total} | Summe der Liste: {total} | Total de la liste : {total} | Total de la lista: {total}
+
+fact.kcal | Kalori | Calories | Kalorien | Calories | Calorías
+fact.protein | Protein | Protein | Eiweiß | Protéines | Proteínas
+fact.carbs | Karbonhidrat | Carbs | Kohlenhydrate | Glucides | Carbohidratos
+fact.fat | Yağ | Fat | Fett | Lipides | Grasas
+fact.serving | Bir porsiyonda | Per serving | Pro Portion | Par portion | Por porción
+fact.about | yaklaşık | approx. | ungefähr | environ | aprox.
+fact.unknown | Hesaba katılmayan: {names} | Not counted: {names} | Nicht mitgezählt: {names} | Non compté : {names} | Sin contar: {names}
+fact.exact.hint | Biliyorsan bir porsiyonun değerlerini yaz. Boş bırakırsan malzemelerden tahmin edilir. | Enter the values of one serving if you know them. Left empty, they are estimated. | Werte pro Portion, falls bekannt. Leer wird geschätzt. | Valeurs d'une portion si vous les connaissez. Sinon elles sont estimées. | Valores de una porción si los sabes. Si no, se estiman.
+fact.bad | Buraya sayı yaz ya da dördünü de boş bırak. | Enter numbers here, or leave all four empty. | Zahlen eingeben oder alle vier leer lassen. | Saisissez des nombres ou laissez les quatre vides. | Escribe números o deja los cuatro vacíos.
+food.eaten | Bugün yediklerin | Eaten today | Heute gegessen | Mangé aujourd'hui | Comido hoy
+food.none | Bu gün için kayıt yok. | Nothing recorded for this day. | Für diesen Tag ist nichts eingetragen. | Rien d'enregistré ce jour. | Nada registrado este día.
+food.add | Yediğimi ekle | Add what I ate | Gegessenes eintragen | Ajouter un repas pris | Añadir lo que comí
+food.ate | Bunu yedim | I ate this | Gegessen | Mangé | Comido
+food.portions | Kaç porsiyon | Portions | Portionen | Portions | Porciones
+food.per | Bir porsiyonun değerleri | Values of one portion | Werte einer Portion | Valeurs d'une portion | Valores de una porción
+food.goals | Hedefler | Goals | Ziele | Objectifs | Objetivos
+food.goals.hint | Kendi günlük hedeflerin. İstemezsen boş bırak. | Your own daily goals. Leave empty if you want none. | Deine Tagesziele. Leer lassen, wenn du keine möchtest. | Vos objectifs quotidiens. Laissez vide si vous n'en voulez pas. | Tus objetivos diarios. Déjalos vacíos si no quieres.
+food.of | hedef {goal} | goal {goal} | Ziel {goal} | objectif {goal} | objetivo {goal}
+food.week | Son yedi gün | Last seven days | Letzte sieben Tage | Sept derniers jours | Últimos siete días
+food.added | {name} kaydedildi | {name} recorded | {name} eingetragen | {name} enregistré | {name} registrado
+food.note | Değerler tahminidir ve sağlık önerisi değildir. | Values are estimates, not dietary advice. | Die Werte sind Schätzungen, keine Ernährungsberatung. | Valeurs estimées, sans valeur de conseil diététique. | Los valores son estimaciones, no consejo dietético.
+
+allergy.title | Alerjiler | Allergies | Allergien | Allergies | Alergias
+allergy.hint | Seçtiklerini içeren tariflerde uyarı çıkar ve bunlar önerilmez. | Recipes that contain these get a warning and are not suggested. | Rezepte damit bekommen eine Warnung und werden nicht vorgeschlagen. | Les recettes concernées affichent une alerte et ne sont pas proposées. | Las recetas que los contengan muestran un aviso y no se sugieren.
+allergy.own | Listede olmayan bir şey | Something not listed | Etwas, das fehlt | Autre chose | Algo que no está en la lista
+allergy.warning | Alerji uyarısı: {names} | Allergy warning: {names} | Allergiewarnung: {names} | Alerte allergie : {names} | Aviso de alergia: {names}
+allergy.labels | Yalnızca malzeme adlarına bakılır. Etiketleri mutlaka kendin kontrol et. | Only ingredient names are checked. Always read the labels yourself. | Geprüft werden nur die Namen der Zutaten. Lies immer selbst die Etiketten. | Seuls les noms des ingrédients sont vérifiés. Lisez toujours les étiquettes. | Solo se revisan los nombres de los ingredientes. Lee siempre las etiquetas.
+allergen.dairy | Süt ürünleri | Dairy | Milchprodukte | Produits laitiers | Lácteos
+allergen.gluten | Gluten | Gluten | Gluten | Gluten | Gluten
+allergen.eggs | Yumurta | Eggs | Eier | Œufs | Huevos
+allergen.nuts | Sert kabuklu yemişler | Tree nuts | Schalenfrüchte | Fruits à coque | Frutos secos
+allergen.peanuts | Yer fıstığı | Peanuts | Erdnüsse | Arachides | Cacahuetes
+allergen.fish | Balık | Fish | Fisch | Poisson | Pescado
+allergen.shellfish | Kabuklu deniz ürünleri | Shellfish | Krebs- und Weichtiere | Crustacés et mollusques | Marisco
+allergen.soy | Soya | Soy | Soja | Soja | Soja
+allergen.sesame | Susam | Sesame | Sesam | Sésame | Sésamo
+swap.title | Yerine ne koyabilirim? | What can I use instead? | Was geht stattdessen? | Par quoi remplacer ? | ¿Qué uso en su lugar?
+swap.instead | {amount} yerine: | Instead of {amount}: | Statt {amount}: | Au lieu de {amount} : | En lugar de {amount}:
+swap.safe | alerjine uygun | fits your allergies | passt zu deinen Allergien | convient à vos allergies | apto para tus alergias
+swap.none | Bu tarif için öneri yok. | No suggestions for this recipe. | Keine Vorschläge für dieses Rezept. | Aucune suggestion pour cette recette. | No hay sugerencias para esta receta.
+pantry.has | dolapta | at home | vorhanden | à la maison | en casa
+
 set.language | Dil | Language | Sprache | Langue | Idioma
 set.theme | Görünüm | Appearance | Darstellung | Apparence | Apariencia
 theme.light | Açık | Light | Hell | Clair | Claro
@@ -255,6 +374,48 @@ def comma() -> bool:
     return language != "en"
 
 
+def number(value: float, digits: int = 0) -> str:
+    text = f"{value:,.{digits}f}"
+    return text.translate(str.maketrans(",.", ".,")) if comma() else text
+
+
+def money(value: float) -> str:
+    text = number(value, 0 if abs(value - round(value)) < .005 else 2)
+    return f"{text} ₺" if comma() else f"₺{text}"
+
+
+def read_number(text: str) -> float | None:
+    """'1.250,50' and '1,250.50' and '12,5' are all understood; None when it is not a number."""
+    text = text.replace("₺", "").replace(" ", "").strip()
+    if "," in text and "." in text:
+        last = max(text.rfind(","), text.rfind("."))
+        text = text[:last].replace(",", "").replace(".", "") + "." + text[last + 1:]
+    elif text.count(".") == 1 and comma() and len(text.split(".")[1]) == 3:
+        text = text.replace(".", "")  # 1.250 is a thousand and more in these languages
+    try:
+        value = float(text.replace(",", "."))
+    except ValueError:
+        return None
+    return value if 0 <= value < 10**9 else None
+
+
+def short_date(iso: str) -> str:
+    return date.fromisoformat(iso).strftime("%d.%m.%Y") if iso else ""
+
+
+def read_date(text: str) -> str | None:
+    """'31.12.2026', '31/12/26' or '2026-12-31' as an ISO date; '' stays ''; None when unclear."""
+    parts = [p for p in text.replace("/", ".").replace("-", ".").split(".") if p.strip()]
+    if not parts:
+        return ""
+    try:
+        first, month, last = map(int, parts)
+        year, day = (first, last) if first > 31 else (last, first)
+        return date(year + 2000 if year < 100 else year, month, day).isoformat()
+    except ValueError:
+        return None
+
+
 def capital(text: str) -> str:
     first = {"i": "İ"}.get(text[:1], text[:1].upper()) if language == "tr" else text[:1].upper()
     return first + text[1:]
@@ -265,6 +426,8 @@ def month_name(day: date) -> str:
 
 
 def day_name(day: date, short: bool = False) -> str:
+    if short and language == "tr":  # the first letters of Cuma and Cumartesi are the same
+        return ("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz")[day.weekday()]
     name = capital(t("days").split(",")[day.weekday()])
     return (name[:3] if language != "de" else name[:2]) if short else name
 

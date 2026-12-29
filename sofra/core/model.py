@@ -38,6 +38,7 @@ class Recipe(Record):
     directions: str = ""  # one step per line
     notes: str = ""
     nutrition: str = ""
+    facts: list[float] = field(default_factory=list)  # kcal, protein, carbs, fat per serving, when known exactly
     source: str = ""
     link: str = ""
     prep: str = ""
@@ -110,3 +111,40 @@ class ShopList(Record):
     @classmethod
     def load(cls, data: dict):
         return cls(data["name"], [Item.load(i) for i in data.get("items", [])], data["id"])
+
+
+@dataclass
+class Stock(Record):
+    """Something at home. `guessed` marks a date the app worked out."""
+    name: str
+    amount: str = ""
+    place: str = "cupboard.other"
+    bought: str = ""
+    expires: str = ""
+    guessed: bool = False
+    id: str = field(default_factory=new_id)
+
+
+@dataclass
+class Expense(Record):
+    day: str
+    name: str
+    price: float
+    aisle: str = "other"
+    amount: str = ""
+    item: str = ""  # the shopping list item it belongs to, while that is still on a list
+    guessed: bool = False  # an estimate, until the price that was paid is typed in
+    id: str = field(default_factory=new_id)
+
+
+@dataclass
+class Eaten(Record):
+    day: str
+    slot: str
+    name: str
+    kcal: float
+    protein: float = 0
+    carbs: float = 0
+    fat: float = 0
+    portions: float = 1
+    id: str = field(default_factory=new_id)

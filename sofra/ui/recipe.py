@@ -10,10 +10,11 @@ from tkinter import ttk
 from PIL import ImageTk
 
 from .. import i18n
-from ..core import amounts, durations
+from ..core import allergy, amounts, durations, foods, nutrition, pantry, swaps
 from ..core.planner import add_lines
 from ..i18n import t
 from . import art, kit, look
+from .diary import EatenDialog, amount
 from .look import font, px
 
 
@@ -29,6 +30,7 @@ class RecipePage(ttk.Frame):
         self.scroller = kit.Scroller(self)
         self.scroller.pack(fill="both", expand=True, padx=(px(24), px(6)), pady=(px(8), 0))
         body = self.scroller.body
+        self._warning(body)
         self._head(body).pack(fill="x", pady=(px(6), px(26)), padx=(0, px(20)))
         columns = ttk.Frame(body)
         columns.pack(fill="both", expand=True, padx=(0, px(20)))
@@ -37,6 +39,7 @@ class RecipePage(ttk.Frame):
         self.left = ttk.Frame(columns)
         self.left.grid(row=0, column=0, sticky="nw", padx=(0, px(36)))
         self.ticks: list[tuple[tk.BooleanVar, amounts.Line]] = []
+        self.at_home = {foods.identity(s.name) for s in self.store.pantry.values() if pantry.state(s) != "past"}
         self._ingredients()
         self.steps = ttk.Frame(columns)
         self.steps.grid(row=0, column=1, sticky="new")
@@ -68,6 +71,17 @@ class RecipePage(ttk.Frame):
                  lambda: switch("favorite"), look.P.accent)):
             kit.icon_button(bar, name, tip, command, color, 22).pack(side="right", padx=(px(2), 0))
         return bar
+
+    def _warning(self, parent) -> None:
+        """Allergies come before everything else on the page."""
+        found = allergy.in_recipe(self.recipe, *self.app.allergies)
+        if found:
+            box = tk.Frame(parent, background=look.P.danger, padx=px(16), pady=px(10))
+            box.pack(fill="x", padx=(0, px(20)), pady=(0, px(6)))
+            names = ", ".join(t(f"allergen.{a}") if a in allergy.ALLERGENS else a for a in found)
+            for text, weight in ((t("allergy.warning", names=names), "bold"), (t("allergy.labels"), "normal")):
+                tk.Label(box, text=text, font=font(15 if weight == "bold" else 13, weight), background=look.P.danger,
+                         foreground=look.P.page, justify="left", wraplength=px(860)).pack(anchor="w")
 
     def _head(self, parent) -> ttk.Frame:
         head, r = ttk.Frame(parent), self.recipe
@@ -108,6 +122,7 @@ class RecipePage(ttk.Frame):
         if not r.steps:
             start.state(["disabled"])
         kit.button(row, t("view.plan"), lambda: self.app.plan_recipe(r), "", "plan").pack(side="left", padx=px(8))
+        kit.icon_button(row, "food", t("food.ate"), lambda: EatenDialog(self.app, recipe=r), size=22).pack(side="left")
         return head
 
     @staticmethod
@@ -144,12 +159,23 @@ class RecipePage(ttk.Frame):
                 continue
             line = amounts.tidy(amounts.convert(amounts.scale(line, self.factor), self.units))
             n = len(self.ticks)
-            var = tk.BooleanVar(self, kept[n] if n < len(kept) else True)
-            ttk.Checkbutton(self.left, text="  " + amounts.format_line(line, **self.app.names()), variable=var,
-                            command=self._count).pack(anchor="w")
+            home = foods.identity(line.name) in self.at_home
+            bad = allergy.find(line.name, *self.app.allergies)
+            var = tk.BooleanVar(self, kept[n] if n < len(kept) else not home)
+            row = ttk.Frame(self.left)
+            row.pack(anchor="w")
+            box = ttk.Checkbutton(row, text="  " + amounts.format_line(line, **self.app.names()), variable=var,
+                                  command=self._count)
+            box.pack(side="left")
+            if bad:
+                ttk.Label(row, image=kit.icon(self, "warning", 18, look.P.danger)).pack(side="left", padx=px(6))
+            if home:
+                ttk.Label(row, text=t("pantry.has"), style="Small.TLabel").pack(side="left", padx=px(8))
             self.ticks.append((var, line))
         self.send = kit.button(self.left, "", self._shop, "", "market")
         self.send.pack(anchor="w", pady=(px(14), 0))
+        kit.button(self.left, t("swap.title"), lambda: SwapDialog(self.app, self.recipe), "Quiet", "swap").pack(
+            anchor="w", pady=(px(6), 0))
         self._count()
 
     def _count(self) -> None:
@@ -170,7 +196,7 @@ class RecipePage(ttk.Frame):
         target = self.app.current_list()
         count = add_lines(target, [line for var, line in self.ticks if var.get()], self.recipe.name,
                           **self.app.names())
-        self.store.save()
+        self.app.charge(target)
         self.app.say(t("shop.added", n=count), t("nav.market"), lambda: self.app.go("market"))
 
     # directions and the rest
@@ -191,6 +217,7 @@ class RecipePage(ttk.Frame):
             kit.wrap(ttk.Label(column, text=amounts.convert_oven(step, self.units), font=font(15.5))).pack(fill="x")
             timer_buttons(column, self.app, r.name, step).pack(anchor="w")
         self._notes()
+        self._facts()
         for title, text in ((t("nutrition"), r.nutrition), (t("source"), r.source)):
             if text:
                 ttk.Label(self.steps, text=title, style="Head.TLabel").pack(anchor="w", pady=(px(14), px(4)))
@@ -198,6 +225,22 @@ class RecipePage(ttk.Frame):
         if r.link:
             kit.button(self.steps, t("link.open"), lambda: webbrowser.open(r.link)).pack(anchor="w", pady=px(10))
         ttk.Frame(self.steps, height=px(30)).pack()
+
+    def _facts(self) -> None:
+        facts = nutrition.of_recipe(self.recipe)
+        if not facts:
+            return
+        ttk.Label(self.steps, text=t("fact.serving"), style="Head.TLabel").pack(anchor="w", pady=(px(14), px(4)))
+        row = ttk.Frame(self.steps)
+        row.pack(anchor="w")
+        for key, value in zip(nutrition.KEYS, facts.values):
+            cell = ttk.Frame(row)
+            cell.pack(side="left", padx=(0, px(28)))
+            ttk.Label(cell, text=t(f"fact.{key}"), style="Small.TLabel").pack(anchor="w")
+            ttk.Label(cell, text=amount(key, value), font=font(15, "bold")).pack(anchor="w")
+        if not facts.exact:
+            note = t("fact.about") + (". " + t("fact.unknown", names=", ".join(facts.unknown)) if facts.unknown else "")
+            kit.wrap(ttk.Label(self.steps, text=note, style="Small.TLabel")).pack(fill="x", pady=(px(2), 0))
 
     def _notes(self) -> None:
         r = self.recipe
@@ -208,6 +251,34 @@ class RecipePage(ttk.Frame):
             side="left", padx=px(8))
         if r.notes:
             kit.wrap(ttk.Label(self.steps, text=r.notes, font=font(15))).pack(fill="x")
+
+
+class SwapDialog(kit.Dialog):
+    """Replacements for what a recipe asks for; those that suit the cook's allergies come first."""
+
+    def __init__(self, app, recipe):
+        super().__init__(app, t("swap.title"))
+        chosen, own = app.allergies
+        rows = swaps.for_recipe(recipe, chosen, own)
+        if not rows:
+            ttk.Label(self.body, text=t("swap.none"), style="Muted.TLabel").pack(anchor="w")
+        else:
+            scroller = kit.Scroller(self.body, width=px(520), height=px(420))
+            scroller.pack_propagate(False)
+            scroller.pack(fill="both", expand=True)
+            for name, found in rows:
+                ttk.Label(scroller.body, text=i18n.capital(name), style="Bold.TLabel").pack(anchor="w", pady=(px(10), 0))
+                first = found[0].instead_of.text(i18n.language, **app.names())
+                ttk.Label(scroller.body, text=t("swap.instead", amount=first), style="Small.TLabel").pack(anchor="w")
+                for swap in found:
+                    text = "•  " + " + ".join(p.text(i18n.language, **app.names()) for p in swap.parts)
+                    safe = swap.avoids(chosen)
+                    if safe:
+                        text += f"  ({t('swap.safe')})"
+                    ttk.Label(scroller.body, text=text, wraplength=px(480),
+                              foreground=look.P.lunch if safe else look.P.ink).pack(anchor="w")
+        self.action(t("close"), self.destroy, "Primary")
+        self.open()
 
 
 def add_note(app, recipe, after) -> None:

@@ -35,6 +35,16 @@ class Texts(unittest.TestCase):
             i18n.use(code)
             self.assertEqual(i18n.long_date(day), text)
 
+    def test_numbers_and_dates(self):
+        i18n.use("tr")
+        self.assertEqual((i18n.money(1250.5), i18n.money(90)), ("1.250,50 ₺", "90 ₺"))
+        self.assertEqual([i18n.read_number(x) for x in ("1.250,50", "1.250", "12,5", "12.5", "90 ₺", "x", "-4", "")],
+                         [1250.5, 1250, 12.5, 12.5, 90, None, None, None])
+        i18n.use("en")
+        self.assertEqual((i18n.money(1250.5), i18n.read_number("1,250.50")), ("₺1,250.50", 1250.5))
+        self.assertEqual([i18n.read_date(x) for x in ("31.12.2026", "1/2/27", "2026-12-31", "", "31.02.2026", "abc")],
+                         ["2026-12-31", "2027-02-01", "2026-12-31", "", None, None])
+
     def test_duration(self):
         i18n.use("tr")
         self.assertEqual([i18n.duration(n) for n in (45, 60, 75)], ["45 dk", "1 sa", "1 sa 15 dk"])

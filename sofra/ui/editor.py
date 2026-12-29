@@ -8,8 +8,10 @@ from tkinter import filedialog, ttk
 from PIL import ImageTk
 
 from ..core.model import DIFFICULTIES, Recipe
+from ..core.nutrition import KEYS
 from ..i18n import t
 from . import art, kit, look
+from .diary import read_fields, value_fields
 from .look import font, px
 
 
@@ -63,10 +65,10 @@ class EditPage(ttk.Frame):
         for n, (key, text) in enumerate((("prep", t("prep")), ("cook", t("cook.time")), ("servings", t("servings")))):
             cell = ttk.Frame(row)
             cell.grid(row=0, column=n, sticky="ew", padx=(0, px(10) if n < 2 else 0))
-            row.columnconfigure(n, weight=1, uniform="x")
+            row.columnconfigure(n, weight=1)
             self._entry(cell, key, text).configure(width=6)
         self._label(left, t("difficulty"))
-        self.difficulty = kit.segments(left, {d: t(f"difficulty.{d}") if d else t("none") for d in DIFFICULTIES},
+        self.difficulty = kit.segments(left, {d: t(f"difficulty.{d}") if d else "–" for d in DIFFICULTIES},
                                        r.difficulty, lambda value: None)
         self.difficulty.pack(anchor="w")
         self._label(left, t("rating"))
@@ -89,6 +91,9 @@ class EditPage(ttk.Frame):
             self._label(self.right, text, hint)
             self.fields[key] = kit.text_box(self.right, height, getattr(self.recipe, key))
             self.fields[key].frame.pack(fill="x")
+        self._label(self.right, t("fact.serving"), t("fact.exact.hint"))
+        self.facts = value_fields(self.right, dict(zip(KEYS, self.recipe.facts)))
+        self.facts_problem = ttk.Label(self.right, text=t("fact.bad"), style="Danger.TLabel")
         self._entry(self.right, "source", t("source"))
         self._entry(self.right, "link", t("link"))
         self.link_problem = ttk.Label(self.right, text=t("link.bad"), style="Danger.TLabel")
@@ -128,7 +133,7 @@ class EditPage(ttk.Frame):
                   for key, field in self.fields.items()}
         return values | {"difficulty": self.difficulty.variable.get(), "rating": self.stars.value,
                          "categories": [key for key, var in self.categories.items() if var.get()],
-                         "photo": self.photo}
+                         "photo": self.photo, "facts": [f.get().strip() for f in self.facts.values()]}
 
     def _cancel(self) -> None:
         if self.is_new:
@@ -158,6 +163,11 @@ class EditPage(ttk.Frame):
             self.link_problem.pack(anchor="w", pady=(px(4), 0))
             self.scroller.canvas.yview_moveto(1)
             return
+        facts = read_fields(self.facts)
+        if facts is None:
+            self.facts_problem.pack(anchor="w", pady=(px(4), 0))
+            return
+        values["facts"] = list(facts.values()) if any(facts.values()) else []
         photo = values.pop("photo")
         digits = "".join(c for c in values["servings"] if c.isdigit())
         values["servings"] = max(1, min(200, int(digits[:4]))) if digits else 4

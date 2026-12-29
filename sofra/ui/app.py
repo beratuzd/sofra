@@ -8,7 +8,7 @@ from tkinter import messagebox, ttk
 from PIL import ImageTk
 
 from .. import i18n
-from ..core import samples
+from ..core import budget, samples
 from ..core.durations import clock
 from ..core.model import Recipe, ShopList
 from ..core.store import Store
@@ -16,6 +16,9 @@ from ..core.timers import Timers
 from ..i18n import t
 from . import art, kit, look
 from .look import px
+
+
+TABS = ("recipes", "plan", "market", "kitchen", "budget", "food", "settings")
 
 
 class App(tk.Tk):
@@ -54,7 +57,7 @@ class App(tk.Tk):
         self.menu.pack(side="left", fill="y")
         ttk.Label(self.menu, text="Sofra", style="Brand.TLabel").pack(anchor="w", padx=px(12), pady=(0, px(16)))
         self.nav = tk.StringVar(self)
-        for name in ("recipes", "plan", "market"):
+        for name in TABS[:-1]:
             self._nav_button(name).pack(fill="x", pady=px(1))
         self._nav_button("settings").pack(side="bottom", fill="x")
         ttk.Button(self.menu, text="  " + t("nav.timer"), image=kit.icon(self, "timer", 20, back=look.P.menu),
@@ -87,7 +90,7 @@ class App(tk.Tk):
     # moving between pages
     def go(self, name: str, **options) -> None:
         """Open a page, unless the current one has something to finish first."""
-        self.nav.set(self.where[0] if self.where[0] in ("plan", "market", "settings") else "recipes")
+        self.nav.set(self.where[0] if self.where[0] in TABS else "recipes")
         guard = getattr(self.page, "may_leave", None)
         if guard:
             guard(lambda: self.open(name, **options))
@@ -96,18 +99,22 @@ class App(tk.Tk):
 
     def open(self, name: str, **options) -> None:
         from .cooking import CookPage
+        from .diary import FoodPage
         from .editor import EditPage
+        from .kitchen import KitchenPage
         from .market import MarketPage
+        from .money import BudgetPage
         from .plan import PlanPage
         from .recipe import RecipePage
         from .recipes import RecipesPage
         from .settings import SettingsPage
         kinds = {"recipes": RecipesPage, "recipe": RecipePage, "edit": EditPage, "cook": CookPage,
-                 "plan": PlanPage, "market": MarketPage, "settings": SettingsPage}
+                 "plan": PlanPage, "market": MarketPage, "kitchen": KitchenPage, "budget": BudgetPage,
+                 "food": FoodPage, "settings": SettingsPage}
         if self.page:
             self.page.destroy()
         self.where = (name, options)
-        self.nav.set(name if name in ("plan", "market", "settings") else "recipes")
+        self.nav.set(name if name in TABS else "recipes")
         self.page = kinds[name](self.stage, self, **options)
         self.page.pack(fill="both", expand=True)
         if self.toast and self.toast.winfo_exists():
@@ -139,6 +146,15 @@ class App(tk.Tk):
     def current_list(self) -> ShopList:
         chosen = self.store.lists.get(self.store.get("list", ""))
         return chosen or next(iter(self.store.lists.values()))
+
+    def charge(self, shop: ShopList) -> None:
+        """Call after every change to a list: keeps the budget in step and saves."""
+        budget.charge(self.store, shop)
+        self.store.save()
+
+    @property
+    def allergies(self) -> tuple[list[str], list[str]]:
+        return self.store.get("allergies", []), self.store.get("own_allergies", [])
 
     def names(self) -> dict:
         """How amounts are written in the current language."""

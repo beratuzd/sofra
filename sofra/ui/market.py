@@ -5,12 +5,12 @@ import re
 import tkinter as tk
 from tkinter import ttk
 
-from ..core import amounts
+from ..core import amounts, budget, pantry
 from ..core.aisles import AISLES, find_aisle
 from ..core.model import Item, ShopList
 from ..core.planner import add_lines
 from ..core.text import fold
-from ..i18n import t
+from ..i18n import money, t
 from . import kit, look
 from .look import font, px
 
@@ -37,13 +37,17 @@ class MarketPage(ttk.Frame):
         main.pack(side="left", fill="both", expand=True)
         head = ttk.Frame(main)
         head.pack(fill="x", padx=(0, px(16)))
-        ttk.Label(head, text=self.shop.name, style="Title.TLabel").pack(side="left")
-        self.count = ttk.Label(head, style="Muted.TLabel")
-        self.count.pack(side="left", padx=px(12), pady=(px(9), 0))
         self.more = kit.icon_button(head, "more", t("edit"), self._more)
         self.more.pack(side="right")
         kit.segments(head, {"aisle": t("shop.by.aisle"), "recipe": t("shop.by.recipe")},
                      self.keep.get("by", "aisle"), self._by).pack(side="right", padx=px(8))
+        ttk.Label(head, text=self.shop.name, style="Title.TLabel").pack(side="left")
+        foot = ttk.Frame(main)
+        foot.pack(side="bottom", fill="x", padx=(0, px(16)), pady=px(10))
+        self.count = ttk.Label(foot, style="Muted.TLabel")
+        self.count.pack(side="left")
+        self.total = ttk.Label(foot, style="Bold.TLabel")
+        self.total.pack(side="right")
         row = ttk.Frame(main)
         row.pack(fill="x", pady=(px(14), px(8)), padx=(0, px(16)))
         self.entry = ttk.Entry(row, font=font(15))
@@ -72,7 +76,7 @@ class MarketPage(ttk.Frame):
             # "süt, 2 ekmek, 1,5 kg un": commas between things, but not inside numbers
             add_lines(self.shop, [amounts.parse(p) for p in re.split(r",(?!\d)|;", text) if p.strip()],
                       **self.app.names())
-            self.store.save()
+            self.app.charge(self.shop)
             self.entry.delete(0, "end")
             self.refresh()
 
@@ -83,6 +87,7 @@ class MarketPage(ttk.Frame):
         items = self.shop.items
         left = sum(not i.done for i in items)
         self.count.configure(text="" if not items else t("shop.left", n=left) if left else t("shop.alldone"))
+        self.total.configure(text=t("budget.list", total=money(budget.list_total(self.store, self.shop))) if items else "")
         if not items:
             ttk.Label(self.scroller.body, text=t("shop.empty"), style="Muted.TLabel", font=font(15),
                       wraplength=px(560)).pack(anchor="w", pady=px(24))
@@ -126,36 +131,51 @@ class MarketPage(ttk.Frame):
     def remove(self, item: Item) -> None:
         place = self.shop.items.index(item)
         self.shop.items.remove(item)
-        self.store.save()
+        self.app.charge(self.shop)
         self.refresh()
 
         def undo() -> None:
             self.shop.items.insert(place, item)
-            self.store.save()
+            self.app.charge(self.shop)
             if self.app.where[0] == "market":
                 self.app.page.refresh()
         self.app.say(item.name, t("undo"), undo)
 
     # the list itself
-    def _more(self) -> None:
-        def clear() -> None:
-            self.shop.items = [i for i in self.shop.items if not i.done]
-            self.store.save()
-            self.refresh()
+    def clear(self) -> list[Item]:
+        """Take the ticked things off the list. They stay paid for."""
+        done = [i for i in self.shop.items if i.done]
+        budget.keep(self.store, done)
+        self.shop.items = [i for i in self.shop.items if not i.done]
+        self.app.charge(self.shop)
+        self.refresh()
+        return done
 
+    def put_away(self) -> None:
+        count = pantry.put_away(self.store, self.clear())
+        self.store.save()
+        if count:
+            self.app.say(t("shop.put.done", n=count), t("nav.kitchen"), lambda: self.app.go("kitchen"))
+        else:
+            self.app.say(t("shop.put.none"))
+
+    def _more(self) -> None:
         def rename(name: str) -> None:
             self.shop.name = name
             self.store.save()
             self.app.open("market")
 
         def delete() -> None:
+            self.clear()
+            self.shop.items = []
+            self.app.charge(self.shop)
             self.store.lists.pop(self.shop.id)
             if not self.store.lists:
                 self.store.put(ShopList(t("shop.first")))
             self.store.save()
             self.app.open("market")
         self.menu = kit.popup(self.more, [
-            (t("shop.copy"), self.copy), (t("shop.clear"), clear), None,
+            (t("shop.put.away"), self.put_away), (t("shop.clear"), self.clear), (t("shop.copy"), self.copy), None,
             (t("rename"), lambda: kit.ask_name(self, t("rename"), rename, self.shop.name)),
             (t("delete"), lambda: kit.confirm(self, t("shop.delete.ask", name=self.shop.name), t("delete"), delete))])
 
@@ -200,6 +220,6 @@ class ItemDialog(kit.Dialog):
         renamed = name != self.item.name
         self.item.name, self.item.amount = name, self.fields["amount"].get().strip()
         self.item.aisle = self.aisle if moved or not renamed else find_aisle(name)
-        self.page.store.save()
+        self.page.app.charge(self.page.shop)
         self.destroy()
         self.page.refresh()

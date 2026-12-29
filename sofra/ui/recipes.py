@@ -2,16 +2,20 @@
 from __future__ import annotations
 
 import tkinter as tk
+from datetime import date
 from tkinter import font as tkfont
 from tkinter import ttk
 
 from PIL import Image, ImageTk
 
 from .. import i18n
+from ..core import allergy, pantry
 from ..core.model import Category, Recipe
 from ..i18n import t
 from . import art, kit, look
+from .kitchen import CookableDialog, days_text
 from .look import font, px
+from .wheel import WheelDialog
 
 
 class RecipesPage(ttk.Frame):
@@ -26,11 +30,14 @@ class RecipesPage(ttk.Frame):
         head = ttk.Frame(main)
         head.pack(fill="x", padx=(0, px(16)))
         kit.button(head, t("recipes.new"), lambda: app.go("edit"), "Primary", "plus").pack(side="right")
+        for text, name, make in ((t("wheel.title"), "wheel", WheelDialog), (t("cookable.title"), "kitchen", CookableDialog)):
+            kit.icon_button(head, name, text, lambda m=make: m(app), size=22).pack(side="right", padx=(0, px(4)))
         self.title = ttk.Label(head, style="Title.TLabel")
         self.title.pack(side="left")
         self.count = ttk.Label(head, style="Muted.TLabel")
         self.count.pack(side="left", padx=px(12), pady=(px(9), 0))
 
+        self._notice(main)
         tools = ttk.Frame(main)
         tools.pack(fill="x", pady=(px(14), px(12)), padx=(0, px(16)))
         tools.columnconfigure(0, weight=1)
@@ -80,6 +87,33 @@ class RecipesPage(ttk.Frame):
                             style="Segment.TRadiobutton",
                             command=lambda k=key: self._set("category", k)).pack(fill="x", padx=(px(14) * depth, 0))
         return column
+
+    def _notice(self, parent) -> None:
+        """Once a day: what should be used soon, and what to cook with it."""
+        today = date.today().isoformat()
+        found = None if self.store.get("notice_hidden") == today else pantry.notice(self.store)
+        if not found:
+            return
+        box = ttk.Frame(parent, style="Tint.TFrame", padding=(px(16), px(10)))
+        box.pack(fill="x", pady=(px(14), 0), padx=(0, px(16)))
+
+        def hide() -> None:
+            self.store.set("notice_hidden", today)
+            box.destroy()
+        top = ttk.Frame(box, style="Tint.TFrame")
+        top.pack(fill="x")
+        kit.button(top, t("notice.hide"), hide, "Tint").pack(side="right")
+        ttk.Label(top, text=t("notice.title"), style="Tint.TLabel", font=font(15, "bold")).pack(side="left")
+        text = "  ·  ".join(f"{row.name}: {days_text(row)}" for row in found.due[:5])
+        kit.wrap(ttk.Label(box, text=text, style="Tint.TLabel")).pack(fill="x")
+        if found.recipes:
+            row = ttk.Frame(box, style="Tint.TFrame")
+            row.pack(fill="x", pady=(px(4), 0))
+            ttk.Label(row, text=t("notice.recipes"), style="Tint.TLabel").pack(side="left")
+            for recipe in found.recipes[:2]:
+                name = recipe.name if len(recipe.name) < 28 else recipe.name[:26] + "…"
+                kit.button(row, name, lambda r=recipe: self.app.go("recipe", recipe=r.id), "Tint").pack(side="left")
+        self.notice = box
 
     def _set(self, key: str, value) -> None:
         self.keep[key] = value
@@ -207,11 +241,12 @@ class Grid(ttk.Frame):
             width, height = self.card[0] - px(4), round(self.card[0] * .74) - px(2)
             image = art.cover(recipe, self.app.store.photos, width, height, look.P.tint, look.P.plate)
             image = art.round_corners(image, px(10), (True, True, False, False))
-            marks = [name for name, on in (("pin", recipe.pinned), ("heart", recipe.favorite)) if on]
+            marks = [name for name, on in (("pin", recipe.pinned), ("heart", recipe.favorite),
+                                           ("warning", allergy.in_recipe(recipe, *self.app.allergies))) if on]
             for k, name in enumerate(marks):
                 size = px(28)
                 badge = look.rounded(size, size, size // 2, look.P.raised)
-                mark = art.icon(name, px(17), look.P.accent)
+                mark = art.icon(name, px(17), look.P.danger if name == "warning" else look.P.accent)
                 badge.alpha_composite(mark, ((size - mark.width) // 2, (size - mark.height) // 2))
                 image.alpha_composite(badge, (width - (size + px(6)) * (k + 1), px(8)))
             x, y = self._spot(n)
