@@ -1,0 +1,60 @@
+# Sofra
+
+Tarif, yemek planı ve market listesi uygulaması. Python ve tkinter ile yazıldı, her şey kendi bilgisayarında kalır.
+
+A recipe, meal plan and shopping app in Python and tkinter. Everything stays on your computer.
+
+## Özellikler
+
+- **Tarifler:** malzemeler, yapılış, notlar, fotoğraf, puan, favori, başa sabitleme, iç içe kategoriler.
+  Fotoğrafı olmayan her tarif için, kendi malzemelerinin renklerinden bir tabak çizilir.
+- **Arama:** ada, malzemeye ya da her şeye göre; puana göre süzme; ada, puana, tarihe, süreye göre sıralama
+- **Porsiyon ve ölçü:** istediğin kişi sayısına göre hesap, metrik ve ABD ölçüleri, fırın sıcaklığı çevirme
+- **Pişirme modu:** büyük yazıyla adım adım ya da bütün adımlar bir arada, üstü çizilebilen malzemeler,
+  metindeki sürelerden sayaç. Sen basmadan sonraki adıma geçmez, pişirirken ekran kapanmaz (Windows, macOS).
+- **Sayaçlar:** aynı anda istediğin kadar
+- **Yemek planı:** hafta ve ay görünümü, sürükle bırak, tekrar kullanılabilen menüler, takvime aktarma (.ics)
+- **Market listesi:** birden çok liste, reyona ya da tarife göre gruplama, aynı malzemeleri toplama
+- **Beş dil:** Türkçe, English, Deutsch, Français, Español
+- **Açık ve koyu tema**, ya da bilgisayarla aynı
+- **Yedek alma ve geri yükleme**
+
+## Çalıştırma
+
+Python 3.10 ya da yenisi gerekir. Windows:
+
+```
+py -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m sofra
+```
+
+macOS ve Linux:
+
+```
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m sofra
+```
+
+Veriler ev klasöründeki `.sofra-defter` içinde durur. Başka bir klasör için `SOFRA_DATA` değişkenini ayarla.
+
+## Testler
+
+```
+python -m unittest discover -s tests -t .
+```
+
+Testler geçici klasörlerde çalışır, kendi tariflerine dokunmaz.
+
+## Dosyalar
+
+| Yer | İçinde ne var |
+|---|---|
+| `sofra/core/` | Pencere açmadan çalışan her şey: ölçüler, süreler, reyonlar, plan, veri saklama |
+| `sofra/ui/` | Ekranlar; `look.py` renkler ve stiller, `art.py` simgeler ve tabaklar, `kit.py` ortak parçalar |
+| `sofra/i18n.py` | Beş dilin metinleri |
+
+## Teşekkür
+
+Fikri ve özellik listesi, [sefas24](https://github.com/sefas24)'ün Sofra projesinden esinlenmiştir. Kod sıfırdan yazılmıştır.
