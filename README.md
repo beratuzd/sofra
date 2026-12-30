@@ -1,43 +1,48 @@
 # Sofra
 
-Tarif, yemek planı ve market listesi uygulaması. Python ve tkinter ile yazıldı, verilerin kendi bilgisayarında durur.
+A recipe, meal planning and shopping list app written in Python with tkinter. Your data stays on your own computer.
 
-A recipe, meal plan and shopping app in Python and tkinter. Your data is kept on your computer.
+*Sofra* is Turkish for a table set for a meal.
 
-## Özellikler
+## Features
 
-- **Tarifler:** malzemeler, yapılış, notlar, fotoğraf, puan, favori, başa sabitleme, iç içe kategoriler.
-  Fotoğrafı olmayan her tarif için, kendi malzemelerinin renklerinden bir tabak çizilir.
-- **Arama:** ada, malzemeye ya da her şeye göre; puana göre süzme; ada, puana, tarihe, süreye göre sıralama
-- **Porsiyon ve ölçü:** istediğin kişi sayısına göre hesap, metrik ve ABD ölçüleri, fırın sıcaklığı çevirme
-- **Pişirme modu:** büyük yazıyla adım adım ya da bütün adımlar bir arada, üstü çizilebilen malzemeler,
-  metindeki sürelerden sayaç. Sen basmadan sonraki adıma geçmez, pişirirken ekran kapanmaz (Windows, macOS).
-- **Sayaçlar:** aynı anda istediğin kadar
-- **Yemek planı:** hafta ve ay görünümü, sürükle bırak, tekrar kullanılabilen menüler, takvime aktarma (.ics)
-- **Market listesi:** birden çok liste, reyona ya da tarife göre gruplama, aynı malzemeleri toplama
-- **Dolap:** açılıp kapanan buzdolabı ve kiler, raflar, kalan güne göre renkler, tahmini son günler
-- **Öneriler:** dolaptakilerle ne pişer, bitmek üzere olanları hangi tarif kurtarır, "bugün ne yesek" çarkı
-- **Bütçe:** haftalık ya da aylık, market listesinden kendiliğinden hesaplanır; ödenen fiyat düzeltilebilir
-- **Beslenme:** tariflerin tahmini değerleri, günlük, hedefler, son yedi gün. Sağlık önerisi değildir.
-- **Alerjiler:** dokuz alerjen ve kendi kelimelerin için uyarı; malzemelerin yerine ne konabileceği.
-  Yalnızca malzeme adlarına bakılır, etiketleri kendin kontrol etmelisin.
-- **Tarif alma:** TheMealDB'de arama, bütün türleri ve yemekleri tek seferde ekleme, bir tarif sayfasının adresi, yapıştırılan metin ya da başka bir Sofra'nın dosyası
-- **Paylaşma:** PDF, düz yazı, e-posta, tarif dosyası; market listesi için telefona QR kod ya da aynı Wi-Fi'da canlı bağlantı
-- **Barkod:** numaradan ya da fotoğraftan ürün ekleme
-- **Sesli okuma:** pişirme modunda adımları bilgisayarın kendi sesiyle okur
-- **Yazılı komutlar (Türkçe ve İngilizce, internetsiz):** "salıya menemen ekle", "10 dakikalık sayaç kur", "ne pişirebilirim?"
-- **Yapay zekâ yardımcısı (isteğe bağlı, kendi anahtarınla):** Claude, Gemini, Groq, OpenRouter ya da OpenAI biçimini
-  konuşan başka bir hizmet. Tarif arar, plan yapar, listeye ekler, dolabının fotoğrafından fikir verir. Hiçbir şey silemez.
-- **Topluluk (isteğe bağlı):** birinizin açtığı küçük bir sunucuda tarif, fotoğraf ve yorum paylaşma; şikâyet etme,
-  kişi gizleme, yönetici anahtarı
-- **Telefon sürümü:** Android'de Pydroid 3 ile
-- **Beş dil:** Türkçe, English, Deutsch, Français, Español
-- **Açık ve koyu tema**, ya da bilgisayarla aynı
-- **Yedek alma ve geri yükleme**, ayrıca her gün kendiliğinden
+- **Recipes:** ingredients, directions, notes, photo, rating, favorites, pinning, nested categories.
+  A recipe without a photo gets a drawn plate in the colors of its own ingredients.
+- **Search:** by name, by ingredient or everywhere; filter by rating; sort by name, rating, date or time
+- **Servings and units:** amounts for any number of people, metric and US units, oven temperature conversion
+- **Cooking mode:** one step at a time in large type, or all steps together; ingredients you can tick off;
+  timers from the times in the text. It never moves on by itself, and the screen stays awake (Windows, macOS).
+- **Timers:** as many at once as you like
+- **Meal plan:** week and month views, drag and drop, reusable menus, calendar export (.ics)
+- **Shopping lists:** several lists, grouped by aisle or by recipe, equal ingredients added together
+- **Pantry:** a fridge and a cupboard that open and close, shelves, colors for the days left, estimated use-by dates
+- **Suggestions:** what you can cook with what is at home, which recipe saves what is about to expire,
+  and a "what should we eat today?" wheel
+- **Budget:** weekly or monthly, worked out from the shopping list; the price you paid can be corrected
+- **Nutrition:** estimated values for recipes, a diary, goals, the last seven days. This is not health advice.
+- **Allergies:** warnings for nine allergens and for your own words, and ideas for what to use instead.
+  Only ingredient names are checked, so always read the labels yourself.
+- **Getting recipes:** search TheMealDB, add every kind and every dish at once, or import from the address of a
+  recipe page, pasted text or a file from another Sofra
+- **Sharing:** PDF, plain text, e-mail, recipe file; for the shopping list, a QR code for your phone or a live link
+  on the same Wi-Fi
+- **Barcodes:** add a product from its number or a photo
+- **Reading aloud:** reads the steps in cooking mode with the computer's own voice
+- **Typed commands (Turkish and English, offline):** "add menemen to tuesday", "set a timer for 10 minutes",
+  "what can I cook?"
+- **AI assistant (optional, with your own key):** Claude, Gemini, Groq, OpenRouter or another service that speaks the
+  OpenAI format. It finds recipes, plans meals, adds to the list and gets ideas from a photo of your fridge.
+  It cannot delete anything.
+- **Community (optional):** share recipes, photos and comments on a small server that one of you runs; reporting,
+  hiding people, an admin key
+- **Phone version:** on Android with Pydroid 3
+- **Five languages:** Türkçe, English, Deutsch, Français, Español
+- **Light and dark themes**, or the same as the computer
+- **Backup and restore**, plus an automatic backup every day
 
-## Çalıştırma
+## Running it
 
-Python 3.10 ya da yenisi gerekir. Windows:
+Python 3.10 or newer is required. Windows:
 
 ```
 py -m venv .venv
@@ -45,7 +50,7 @@ py -m venv .venv
 .venv\Scripts\python -m sofra
 ```
 
-macOS ve Linux:
+macOS and Linux:
 
 ```
 python3 -m venv .venv
@@ -53,73 +58,75 @@ python3 -m venv .venv
 .venv/bin/python -m sofra
 ```
 
-Veriler ev klasöründeki `.sofra-defter` içinde durur. Başka bir klasör için `SOFRA_DATA` değişkenini ayarla.
+Your data is kept in `.sofra-defter` in your home folder. Set the `SOFRA_DATA` variable to use another folder.
 
-## İnternete ne gider?
+## What goes over the internet?
 
-Program internetsiz de çalışır. Yalnızca şu durumlarda bir şey gönderilir:
+The app works offline. Something is sent only in these cases:
 
-| Ne zaman | Nereye | Ne |
+| When | Where | What |
 |---|---|---|
-| Keşfet sayfasında arama | themealdb.com | Aradığın kelime |
-| Tarif sayfasındaki malzeme resimleri (kapatılabilir) | themealdb.com | Malzemelerin İngilizce adları |
-| Siteden tarif alma | Yazdığın site | Sayfa isteği |
-| Barkod | openfoodfacts.org | Barkod numarası |
-| Topluluk (bağlanırsan) | Yazdığın sunucu | Hesabın, paylaştığın tarifler, fotoğraflar ve yorumlar |
-| Yapay zekâ yardımcısı (sen açarsan) | Seçtiğin hizmet | Yazdıkların ve yanıt için gereken tarif, plan, dolap bilgileri |
+| Searching or adding dishes on the Discover page | themealdb.com | The word you search for, or the dishes you ask for |
+| Ingredient pictures on the recipe page (can be turned off) | themealdb.com | Names of the ingredients |
+| Importing a recipe from a website | The site you enter | A page request |
+| Barcodes | openfoodfacts.org | The barcode number |
+| Community (if you connect) | The server you enter | Your account and the recipes, photos and comments you share |
+| AI assistant (if you turn it on) | The service you choose | What you write, and the recipes, plan and pantry details needed for the answer |
 
-Yapay zekâ anahtarı ve topluluk oturumu `secrets.json` dosyasında durur, yedeklere ve tarif dosyalarına girmez.
+The AI key and the community sign-in are kept in `secrets.json`, which is never part of a backup or a recipe file.
 
-TheMealDB için sitenin geliştirme ve öğrenme amaçlı `1` anahtarı kullanılır. Programı bir uygulama mağazasında
-yayınlayacaksan kendi anahtarını alman gerekir.
+TheMealDB is used with the site's `1` key, which is meant for development and learning. To publish the app in an app
+store, you need a key of your own.
 
-## Topluluk sunucusu
+## Community server
 
-Merkezi bir sunucu yok. Biriniz açar, ötekiler Topluluk sayfasına adresini yazar. Aynı evdeki bilgisayarlar için:
+There is no central server. One of you runs it, and the others enter its address on the Community page. For computers in
+the same home:
 
 ```
 python -m sofra.server --host 0.0.0.0
 ```
 
-Ekrana yazdığı adresi (`192.168.…:8765` gibi) ötekilerle paylaş. `--host` verilmezse yalnızca o bilgisayardan açılır.
-İnternete açacaksan önüne HTTPS sağlayan bir ters vekil sunucu koy ve `--behind-proxy` ekle. Uygulama, ev ağı dışındaki
-`http://` adreslerine bağlanmaz.
+Share the address it prints (something like `192.168.…:8765`) with the others. Without `--host` it can only be reached
+from that computer. To open it to the internet, put a reverse proxy with HTTPS in front of it and add `--behind-proxy`.
+The app does not connect to `http://` addresses outside the home network.
 
-Başlatmadan önce `SOFRA_ADMIN` değişkenine uzun ve rastgele bir metin verirsen, o anahtarla giren kişi her paylaşımı
-silebilir ve şikâyetleri okuyabilir. Parolalar scrypt ile saklanır, fotoğraflar yeniden çizilir (konum bilgisi silinir),
-giriş denemeleri ve paylaşımlar sınırlıdır. Sunucuda paylaşılanlardan, sunucuyu açan kişi sorumludur.
+If you set the `SOFRA_ADMIN` variable to a long random text before starting, whoever signs in with that key can delete
+any post and read the reports. Passwords are stored with scrypt, photos are redrawn (which removes location data), and
+sign-in attempts and posts are limited. Whoever runs the server is responsible for what is shared on it.
 
-## Telefonda (Android)
+## On a phone (Android)
 
-1. Google Play'den [Pydroid 3](https://play.google.com/store/apps/details?id=ru.iiec.pydroid3) uygulamasını kur.
-2. `main.py` dosyasını ve `sofra` klasörünü telefonda aynı klasöre kopyala.
-3. Pydroid'de `main.py` dosyasını açıp sarı çalıştır düğmesine bas. Ayrıca bir şey kurmak gerekmez; tarif fotoğrafları
-   için Pydroid'in pip menüsünden `pillow` kurabilirsin.
+1. Install [Pydroid 3](https://play.google.com/store/apps/details?id=ru.iiec.pydroid3) from Google Play.
+2. Copy `main.py` and the `sofra` folder into the same folder on the phone.
+3. Open `main.py` in Pydroid and press the yellow run button. Nothing else has to be installed; for recipe photos you
+   can install `pillow` from Pydroid's pip menu.
 
-Bilgisayardaki tariflerini götürmek için Ayarlar'dan yedek al, dosyayı `main.py`'nin yanına kopyala ve telefonda
-Diğer > Yedekten yükle'yi seç. Telefon ve bilgisayar ayrı kayıt tutar. Telefonda olmayanlar: Keşfet, menüler, bütçe ve
-beslenme sayfaları, PDF, sesli okuma, topluluk.
+To take your recipes along, make a backup in Settings, copy the file next to `main.py` and choose
+More > Restore a backup on the phone. The phone and the computer keep separate data. Not on the phone: Discover, menus,
+the budget and nutrition pages, PDF, reading aloud and the community.
 
-Telefon ekranlarını bilgisayarda görmek için: `python main.py --phone`
+To see the phone screens on a computer: `python main.py --phone`
 
-## Testler
+## Tests
 
 ```
 python -m unittest discover -s tests -t .
 ```
 
-Testler geçici klasörlerde ve internetsiz çalışır, kendi tariflerine dokunmaz.
+The tests run offline in temporary folders and never touch your own recipes.
 
-## Dosyalar
+## Files
 
-| Yer | İçinde ne var |
+| Where | What is in it |
 |---|---|
-| `sofra/core/` | Pencere açmadan çalışan her şey: ölçüler, süreler, reyonlar, plan, veri saklama |
-| `sofra/ui/` | Ekranlar; `look.py` renkler ve stiller, `art.py` simgeler ve tabaklar, `kit.py` ortak parçalar |
-| `sofra/mobile.py` | Telefon ekranları |
-| `sofra/server.py` | Topluluk sunucusu |
-| `sofra/i18n.py` | Beş dilin metinleri |
+| `sofra/core/` | Everything that works without a window: amounts, times, aisles, planning, storage |
+| `sofra/ui/` | The screens; `look.py` has colors and styles, `art.py` icons and plates, `kit.py` shared parts |
+| `sofra/mobile.py` | The phone screens |
+| `sofra/server.py` | The community server |
+| `sofra/i18n.py` | The texts in five languages |
 
-## Teşekkür
+## Thanks
 
-Fikri ve özellik listesi, [sefas24](https://github.com/sefas24)'ün Sofra projesinden esinlenmiştir. Kod sıfırdan yazılmıştır.
+The idea and the feature list were inspired by the Sofra project of [sefas24](https://github.com/sefas24). The code was
+written from scratch.
