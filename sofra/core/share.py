@@ -60,6 +60,20 @@ _KINDS = {"name": str, "description": str, "ingredients": str, "directions": str
           "source": str, "link": str, "prep": str, "cook": str, "servings": int, "difficulty": str}
 
 
+def checked(row: dict) -> Recipe:
+    """A recipe from data that somebody else wrote; what does not fit is left out."""
+    recipe = Recipe(**{"name": "", **{k: row[k] for k, kind in _KINDS.items() if isinstance(row.get(k), kind)}})
+    if not recipe.name.strip():
+        raise BadFile
+    recipe.servings = max(1, min(200, recipe.servings))
+    if not recipe.link.startswith(("http://", "https://")):
+        recipe.link = ""
+    facts = row.get("facts")
+    if isinstance(facts, list) and len(facts) == 4 and all(isinstance(v, (int, float)) for v in facts):
+        recipe.facts = [float(v) for v in facts]
+    return recipe
+
+
 def read(store: Store, source: str | Path) -> list[Recipe]:
     """Add the recipes of a file. Everything is checked before anything is kept."""
     try:
@@ -68,15 +82,7 @@ def read(store: Store, source: str | Path) -> list[Recipe]:
         rows = json.loads(Path(source).read_text("utf-8"))["recipes"]
         made = []
         for row in rows:
-            recipe = Recipe(**{k: row[k] for k, kind in _KINDS.items() if isinstance(row.get(k), kind)})
-            if not recipe.name.strip():
-                raise BadFile
-            recipe.servings = max(1, min(200, recipe.servings))
-            if not recipe.link.startswith(("http://", "https://")):
-                recipe.link = ""
-            facts = row.get("facts")
-            if isinstance(facts, list) and len(facts) == 4 and all(isinstance(v, (int, float)) for v in facts):
-                recipe.facts = [float(v) for v in facts]
+            recipe = checked(row)
             picture = row.get("picture")
             made.append((recipe, base64.b64decode(picture, validate=True) if isinstance(picture, str) else b""))
     except (OSError, ValueError, KeyError, TypeError, AttributeError, binascii.Error):
@@ -86,7 +92,7 @@ def read(store: Store, source: str | Path) -> list[Recipe]:
     return [keep(store, recipe, picture) for recipe, picture in made]
 
 
-def keep(store: Store, recipe: Recipe, picture: bytes = b"") -> Recipe:
+def keep(store: Store, recipe: Recipe, picture: bytes = b"", shelf: str = "", save: bool = True) -> Recipe:
     """Save a recipe that came from outside; a picture that can't be read is left out."""
     recipe.id = new_id()
     if picture:
@@ -94,5 +100,9 @@ def keep(store: Store, recipe: Recipe, picture: bytes = b"") -> Recipe:
             store.set_photo(recipe, io.BytesIO(picture))
         except Exception:  # Pillow raises many kinds for damaged pictures
             recipe.photo = ""
-    store.put(recipe)
+    if shelf:
+        recipe.categories = [store.shelf(shelf).id]
+    store.recipes[recipe.id] = recipe
+    if save:
+        store.save()
     return recipe

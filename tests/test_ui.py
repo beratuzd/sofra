@@ -1,4 +1,5 @@
 """Opens the real window with temporary data. Nothing here touches the user's own data."""
+import gc
 import tempfile
 import tkinter as tk
 import unittest
@@ -55,6 +56,7 @@ class Window(unittest.TestCase):
             self.app.destroy()
         except tk.TclError:
             pass
+        gc.collect()
         i18n.use("en")
         self.assertEqual(self.errors, [])
 
@@ -84,7 +86,7 @@ class Pages(Window):
                 self.app.rebuild()
                 for page, options in (("recipes", {}), ("recipe", {"recipe": recipe}), ("edit", {"recipe": recipe}),
                                       ("cook", {"recipe": recipe}), ("plan", {}), ("market", {}), ("kitchen", {}), ("budget", {}),
-                                      ("food", {}), ("discover", {}), ("chat", {}), ("settings", {})):
+                                      ("food", {}), ("discover", {}), ("chat", {}), ("community", {}), ("settings", {})):
                     self.app.open(page, **options)
                     self.app.update()
         self.assertEqual(self.errors, [])
@@ -107,7 +109,7 @@ class Pages(Window):
             self.app.rebuild()
             for page, options in (("recipes", {}), ("recipe", {"recipe": recipe}), ("cook", {"recipe": recipe}),
                                   ("edit", {"recipe": recipe}), ("plan", {}), ("market", {}), ("kitchen", {}), ("budget", {}),
-                                      ("food", {}), ("discover", {}), ("chat", {}), ("settings", {})):
+                                      ("food", {}), ("discover", {}), ("chat", {}), ("community", {}), ("settings", {})):
                 self.app.open(page, **options)
                 self.app.update()
                 right = self.app.winfo_rootx() + self.app.winfo_width()
@@ -128,6 +130,19 @@ class Pages(Window):
         self.app.open("plan")
         self.app.open("recipes")
         self.assertEqual(self.app.page.query.get(), "zzz")  # remembered
+
+    def test_a_click_survives_a_false_leave(self):
+        from sofra.ui import kit
+        pressed = []
+        button = kit.button(self.app.page, "x", lambda: pressed.append(1))
+        button.place(x=5, y=5)
+        self.app.update()
+        for x, wanted in ((5, 1), (900, 1), (5, 2)):
+            button.event_generate("<Button-1>", x=5, y=5)
+            button.event_generate("<Leave>", x=5, y=5, state=256)
+            button.event_generate("<ButtonRelease-1>", x=x, y=5)
+            self.app.update()
+            self.assertEqual(len(pressed), wanted)
 
     def test_click_on_a_card_opens_it(self):
         grid = self.app.page.grid_view
@@ -620,13 +635,13 @@ class Outside(Window):
             page.choose("Beef")
             self.wait(lambda: len(page.keep.get("thumbs", {})) == 24)
             page.more()
-            self.assertEqual(len(page.boxes), 30)
-            page.open(dishes[1])
+            self.assertEqual(len(page.tiles.boxes), 30)
+            page.open("1")
             self.wait(self.dialogs)
             self.dialog().keep()
             kept = self.recipe("Dish 1")
             self.assertTrue((self.store.photos / kept.photo).exists())
-            page.open(dishes[1])
+            page.open("1")
             self.wait(self.dialogs)
             self.assertIn("disabled", self.dialog().button.state())
             self.dialog().destroy()
@@ -635,6 +650,39 @@ class Outside(Window):
             self.app.open("recipes")
             self.wait(lambda: not self.app._waiting)
         self.assertEqual(self.errors, [])
+
+    def test_many_at_once(self):
+        from sofra.core import mealdb
+        from sofra.core.importer import Found
+        from sofra.core.model import Recipe
+        dishes = [mealdb.Dish(str(n), f"Dish {n}", "") for n in range(25)]
+
+        def bring(part):
+            return [(Found(Recipe(d.name, ingredients="1 egg", source="TheMealDB"), "", "Breakfast" if d.id == "3" else "Lamb"),
+                     self.picture()) for d in part]
+        with mock.patch.object(mealdb, "categories", return_value=["Beef"]), \
+                mock.patch.object(mealdb, "everything", return_value=dishes), \
+                mock.patch.object(mealdb, "bring", side_effect=bring) as asked:
+            shelves, before = len(self.store.categories), len(self.store.recipes)
+            for total in (25, 25):  # the second time there is nothing left to add
+                self.app.go("discover")
+                from sofra.ui.discover import ManyDialog
+                ManyDialog(self.app.page).start()
+                self.wait(lambda: not self.dialogs())
+                self.assertEqual(len(self.store.recipes), before + total)
+            self.assertEqual(asked.call_count, 3)
+            self.assertEqual(len(self.store.categories), shelves + 1)  # Kahvaltı was there, Kuzu eti is new
+            shelf = self.store.categories[self.recipe("Dish 3").categories[0]]
+            self.assertEqual(shelf.name, "Kahvaltı")
+            # stopping keeps what came, and so does a connection that breaks
+            for r in [r for r in self.store.recipes.values() if r.source == "TheMealDB"]:
+                self.store.recipes.pop(r.id)
+            asked.side_effect = [bring(dishes[:10]), RuntimeError("broken")]
+            self.app.go("discover")
+            ManyDialog(self.app.page).start()
+            self.wait(lambda: not self.dialogs())
+            self.assertEqual(len(self.store.recipes), before + 10)
+        self.assertEqual([type(r) for r in self.store.recipes.values()][-1], Recipe)
 
     def test_offline(self):
         self.app.go("discover")
@@ -840,3 +888,94 @@ class Outside(Window):
         dialog.destroy()
         self.app._backup()
         self.assertEqual(len(list(self.store.backup_folder.glob("sofra-*.zip"))), 1)
+
+    def test_community(self):
+        from sofra.core.community import Client
+        from sofra.core.model import Recipe
+        from sofra.ui.community import CommentDialog, ShareDialog, SignInDialog
+        from tests.test_community import start
+        address = start(self, admin="admin-key-123")
+        veli = Client(address)
+        veli.sign_in("veli", "gizli-parola", True)
+        veli.publish(Recipe("Kısır", "Kolay", "2 bardak bulgur", "Islat."), self.picture())
+        self.app.go("community")
+        page = self.app.page
+        page.address.insert(0, "http://sofra.example.com")
+        page.connect()
+        self.assertIn("https://", page.line.cget("text"))
+        page.address.delete(0, "end")
+        page.address.insert(0, address)
+        page.connect()
+        self.wait(lambda: self.app.page is not page and self.app.page.tiles.boxes)
+        self.assertIn("Kısır", self.text(self.app.page))
+        # sharing asks for an account first
+        page = self.app.page
+        page.signed_in(lambda: ShareDialog(page))
+        dialog = self.dialog()
+        self.assertIsInstance(dialog, SignInDialog)
+        dialog.kind.variable.set("join")
+        dialog.fields["name"].insert(0, "berat")
+        dialog.fields["password"].insert(0, "kisa")
+        dialog.go()
+        self.wait(lambda: "8 karakter" in dialog.line.cget("text"))
+        dialog.fields["password"].insert("end", "-degil-artik")
+        dialog.go()
+        self.wait(lambda: self.dialogs() and isinstance(self.dialog(), ShareDialog))
+        self.assertEqual(page.name, "berat")
+        self.assertNotIn("kisa-degil", self.store.file.read_text("utf-8"))
+        self.assertNotIn(self.store.secret("community"), self.store.file.read_text("utf-8"))
+        dialog = self.dialog()
+        dialog.names.set("Menemen")
+        dialog.go()
+        self.wait(lambda: not self.dialogs() and len(self.app.page.tiles.boxes) == 2)
+        # one recipe: keep, comment, report, hide
+        self.app.page.open(next(r["id"] for r in veli.recipes()[0] if r["name"] == "Kısır"))
+        self.wait(lambda: hasattr(self.app.page, "save_button"))
+        page = self.app.page
+        page.save(self.picture())
+        self.assertEqual(self.recipe("Kısır").source, "veli")
+        dialog = CommentDialog(page)
+        dialog.go()
+        self.assertTrue(dialog.line.cget("text"))
+        dialog.text.insert("1.0", "Ellerine sağlık")
+        dialog.go()
+        self.wait(lambda: self.app.page is not page and "Ellerine sağlık" in self.text(self.app.page))
+        page = self.app.page
+        page.report("recipes", page.row["id"])
+        page.dialog.entry.insert(0, "deneme")
+        page.dialog.go()
+        self.wait(lambda: self.site.data["reports"])
+        page.hide("veli")
+        self.wait(lambda: self.app.page.tiles.boxes)
+        self.assertNotIn("Kısır", self.text(self.app.page.tiles))
+        self.app.page.unhide()
+        self.wait(lambda: len(self.app.page.tiles.boxes) == 2)
+        # deleting one's own, then a sign-in that is no longer good
+        mine = next(r["id"] for r in veli.recipes()[0] if r["name"] == "Menemen")
+        self.app.page.open(mine)
+        self.wait(lambda: hasattr(self.app.page, "save_button"))
+        self.app.page.delete("recipes", mine)
+        self.dialog().yes.invoke()
+        self.wait(lambda: hasattr(self.app.page, "tiles") and len(self.app.page.tiles.boxes) == 1)
+        self.site.data["tokens"].clear()
+        dialog = ShareDialog(self.app.page)
+        dialog.go()
+        self.wait(lambda: "Yeniden giriş" in dialog.line.cget("text"))
+        dialog.destroy()
+        self.assertEqual(self.app.page.name, "")
+        # the person who runs the server
+        from sofra.ui.community import AdminDialog
+        dialog = AdminDialog(self.app.page)
+        dialog.key.insert(0, "admin-key-123")
+        page = self.app.page
+        dialog.go()
+        self.wait(lambda: self.app.page is not page and self.app.page.is_admin)
+        self.app.page.show_reports()
+        self.wait(self.dialogs)
+        self.assertIn("deneme", self.text(self.dialog()))
+        self.dialog().destroy()
+        self.app.page.sign_out()
+        self.app.page.disconnect()
+        self.assertTrue(hasattr(self.app.page, "address"))
+        self.wait(lambda: not self.app._waiting)
+        self.assertEqual(self.errors, [])

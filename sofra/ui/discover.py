@@ -1,18 +1,19 @@
 """Recipes from outside: TheMealDB, a web page, pasted text, or a file from another Sofra."""
 from __future__ import annotations
 
-import tkinter as tk
 import webbrowser
 from tkinter import filedialog, ttk
 from urllib.parse import urlsplit
 
 from ..core import importer, mealdb, net, share
 from ..core.importer import Found
-from ..i18n import t
+from ..i18n import kind_name, t
 from . import kit, look
 from .look import font, px
+from .tiles import Tile, Tiles
 
-TILE, PAGE = 168, 24
+PAGE = 24
+LOAD = 10  # recipes brought and saved together
 
 
 def fetch_picture(address: str) -> bytes:
@@ -21,6 +22,10 @@ def fetch_picture(address: str) -> bytes:
         return net.fetch(address).data if address else b""
     except net.NetError:
         return b""
+
+
+def owned(store) -> set[tuple[str, str]]:
+    return {(r.name, r.source) for r in store.recipes.values()}
 
 
 class DiscoverPage(ttk.Frame):
@@ -47,9 +52,11 @@ class DiscoverPage(ttk.Frame):
         self.query = ttk.Entry(row, font=font(14), width=10)
         self.query.insert(0, self.keep.get("query", ""))
         kit.button(row, t("find.surprise"), self.surprise, "", "wheel").pack(side="right")
-        self.kinds = ttk.Combobox(row, state="readonly", width=16, values=self.keep.get("kinds", []))
-        self.kinds.set(self.keep.get("kind") or t("find.category"))
-        self.kinds.bind("<<ComboboxSelected>>", lambda e: self.choose(self.kinds.get()))
+        kit.button(row, t("find.all"), lambda: ManyDialog(self), "", "plus").pack(side="right", padx=(0, px(8)))
+        self.kinds = ttk.Combobox(row, state="readonly", width=16,
+                                  values=[kind_name(k) for k in self.keep.get("kinds", [])])
+        self.kinds.set(kind_name(self.keep["kind"]) if self.keep.get("kind") else t("find.category"))
+        self.kinds.bind("<<ComboboxSelected>>", lambda e: self.choose(self.keep["kinds"][self.kinds.current()]))
         self.kinds.pack(side="right", padx=px(8))
         self.query.pack(side="left", fill="x", expand=True)
         kit.hint(self.query, t("find.search"))
@@ -57,11 +64,8 @@ class DiscoverPage(ttk.Frame):
         ttk.Label(self.body, text=t("find.credit"), style="Small.TLabel").pack(side="bottom", anchor="w", pady=px(8))
         self.state_line = kit.wrap(ttk.Label(self.body, style="Muted.TLabel", font=font(15)))
         self.state_line.pack(fill="x", pady=(px(12), 0))
-        self.scroller = kit.Scroller(self.body)
-        self.scroller.pack(fill="both", expand=True, pady=(px(4), 0))
-        self.tiles = ttk.Frame(self.scroller.body)
-        self.tiles.pack(anchor="nw")
-        self.scroller.canvas.bind("<Configure>", lambda e: self._arrange(e.width), add="+")
+        self.tiles = Tiles(self.body, self.app, self._thumb, self.open, self.keep.setdefault("thumbs", {}))
+        self.tiles.pack(fill="both", expand=True, pady=(px(4), 0))
         self.state_line.configure(text=t("find.start"))
         if "kinds" not in self.keep:
             self.app.work(self.kinds, mealdb.categories, self._got_kinds, lambda problem: None)
@@ -70,7 +74,7 @@ class DiscoverPage(ttk.Frame):
 
     def _got_kinds(self, names: list[str]) -> None:
         self.keep["kinds"] = names
-        self.kinds.configure(values=names)
+        self.kinds.configure(values=[kind_name(k) for k in names])
 
     def _ask(self, job, done) -> None:
         """One question at a time: a newer one makes the older answer unimportant."""
@@ -105,70 +109,23 @@ class DiscoverPage(ttk.Frame):
 
     def fill(self, dishes: list[mealdb.Dish]) -> None:
         self.keep["dishes"] = dishes
-        self.keep.setdefault("thumbs", {})
-        for child in self.tiles.winfo_children():
-            child.destroy()
         self.state_line.configure(text="" if dishes else t("find.none"))
-        self.shown, self.boxes = 0, []
+        self.shown = 0
+        self.tiles.clear()
         self.more()
 
     def more(self) -> None:
         dishes = self.keep["dishes"]
-        waiting = []
-        for dish in dishes[self.shown:self.shown + PAGE]:
-            box = ttk.Frame(self.tiles)
-            face = tk.Label(box, image=kit.blank(self, TILE), background=look.P.page, cursor="hand2", borderwidth=0)
-            face.pack()
-            name = ttk.Label(box, text=dish.name, font=font(14, "bold"), wraplength=px(TILE), cursor="hand2")
-            name.pack(anchor="w", pady=(px(4), 0))
-            for part in (face, name):
-                part.bind("<Button-1>", lambda e, d=dish: self.open(d))
-            self.boxes.append(box)
-            waiting.append((dish, face))
+        part = dishes[self.shown:self.shown + PAGE]
         self.shown += PAGE
-        if getattr(self, "more_button", None):
-            self.more_button.destroy()
-        self.more_button = None
-        if self.shown < len(dishes):
-            self.more_button = kit.button(self.scroller.body, t("find.more"), self.more)
-            self.more_button.pack(anchor="w", pady=px(12))
-        self.columns = 0
-        self._arrange(self.scroller.canvas.winfo_width())
-        for _ in range(4):
-            self._thumb(waiting)
+        self.tiles.add([Tile(d.id, d.name) for d in part], self.more if self.shown < len(dishes) else None)
 
-    def _arrange(self, width: int) -> None:
-        columns = max(1, width // px(TILE + 18))
-        if columns != getattr(self, "columns", 0) and getattr(self, "boxes", None):
-            self.columns = columns
-            for n, box in enumerate(self.boxes):
-                box.grid(row=n // columns, column=n % columns, sticky="n", padx=(0, px(18)), pady=(0, px(18)))
+    def _thumb(self, key: str) -> bytes:
+        picture = next((d.picture for d in self.keep["dishes"] if d.id == key), "")
+        return fetch_picture(f"{picture}/medium" if picture else "")
 
-    def _thumb(self, waiting: list) -> None:
-        """Four of these run side by side, each taking the next picture when it is done."""
-        if not waiting:
-            return
-        dish, face = waiting.pop(0)
-        kept = self.keep["thumbs"]
-
-        def show(data: bytes) -> None:
-            import io
-            if data:
-                try:
-                    face.picture = kit.photo(face, io.BytesIO(data), TILE)
-                    face.configure(image=face.picture)
-                    kept[dish.id] = data
-                except Exception:  # Pillow raises many kinds for damaged pictures
-                    pass
-            self._thumb(waiting)
-        if dish.id in kept:
-            data = kept[dish.id]
-            self.app.work(face, lambda: data, show)
-        else:
-            self.app.work(face, lambda: fetch_picture(f"{dish.picture}/medium" if dish.picture else ""), show)
-
-    def open(self, dish: mealdb.Dish) -> None:
-        self._ask(lambda: self._whole(mealdb.dish(dish.id)), self.preview)
+    def open(self, key: str) -> None:
+        self._ask(lambda: self._whole(mealdb.dish(key)), self.preview)
 
     def preview(self, answer: tuple[Found, bytes] | None) -> None:
         self.state_line.configure(text="" if answer else t("find.none"))
@@ -317,7 +274,7 @@ class DishDialog(kit.Dialog):
         for title, text in ((t("ingredients"), recipe.ingredients), (t("directions"), recipe.directions)):
             ttk.Label(scroller.body, text=title, style="Head.TLabel").pack(anchor="w", pady=(px(8), px(4)))
             kit.wrap(ttk.Label(scroller.body, text=text), px(12)).pack(fill="x")
-        have = any(r.name == recipe.name and r.source == recipe.source for r in app.store.recipes.values())
+        have = (recipe.name, recipe.source) in owned(app.store)
         self.button = self.action(t("find.keep"), self.keep, "Primary")
         self.action(t("close"), self.destroy, "Quiet")
         if have:
@@ -326,6 +283,80 @@ class DishDialog(kit.Dialog):
         self.open()
 
     def keep(self) -> None:
-        recipe = share.keep(self.app.store, self.found.recipe, self.data)
+        recipe = share.keep(self.app.store, self.found.recipe, self.data, kind_name(self.found.kind))
         self.destroy()
         self.app.say(t("find.kept", name=recipe.name), t("wheel.open"), lambda: self.app.go("recipe", recipe=recipe.id))
+
+
+class ManyDialog(kit.Dialog):
+    """Adds many dishes at once. They are saved a few at a time, so stopping keeps what is there already."""
+
+    def __init__(self, page: DiscoverPage):
+        super().__init__(page.app, t("find.all"))
+        self.app, self.store, self.added = page.app, page.app.store, 0
+        self.listed = page.keep.get("dishes") or []
+        self.waiting: list[mealdb.Dish] = []
+        self.which = "every"
+        self.head = ttk.Label(self.body, text=t("find.all.ask"), font=font(16, "bold"))
+        self.head.pack(anchor="w")
+        self.options = ttk.Frame(self.body)
+        self.options.pack(fill="x", pady=(px(10), 0))
+        choices = {"every": t("find.all.every")}
+        if self.listed:
+            choices["these"] = t("find.all.these", n=len(self.listed))
+        kit.segments(self.options, choices, self.which, lambda v: setattr(self, "which", v)).pack(anchor="w")
+        self.line = ttk.Label(self.body, text=t("find.all.note"), style="Muted.TLabel", wraplength=px(440), justify="left")
+        self.line.pack(anchor="w", pady=(px(12), 0))
+        self.bar = ttk.Progressbar(self.body, length=px(440), mode="determinate")
+        self.start_button = self.action(t("add"), self.start, "Primary")
+        self.close_button = self.action(t("cancel"), self.close, "Quiet")
+        self.protocol("WM_DELETE_WINDOW", self.close)
+        self.bind("<Escape>", lambda e: self.close())
+        self.open(self.start_button)
+
+    def start(self) -> None:
+        self.start_button.destroy()
+        self.options.destroy()
+        self.head.configure(text=t("find.all.busy"))
+        self.close_button.configure(text=t("find.all.stop"))
+        self.line.configure(text=t("find.all.look"))
+        self.bar.pack(fill="x", pady=(px(12), 0))
+        if self.which == "every":
+            self.app.work(self, mealdb.everything, self.got, self.failed)
+        else:
+            self.got(self.listed)
+
+    def got(self, dishes: list[mealdb.Dish]) -> None:
+        have = owned(self.store)
+        self.waiting = [d for d in dishes if (d.name, "TheMealDB") not in have]
+        self.bar.configure(maximum=max(1, len(self.waiting)))
+        self.next()
+
+    def next(self) -> None:
+        total = int(self.bar.cget("maximum"))
+        if not self.waiting:
+            self.close()
+            return
+        self.line.configure(text=t("find.all.count", done=total - len(self.waiting), total=total))
+        part = self.waiting[:LOAD]
+        self.app.work(self, lambda: mealdb.bring(part), self.keep_these, self.failed)
+
+    def keep_these(self, rows: list[tuple[Found, bytes]]) -> None:
+        for found, picture in rows:
+            share.keep(self.store, found.recipe, picture, kind_name(found.kind), save=False)
+        self.store.save()
+        self.added += len(rows)
+        del self.waiting[:LOAD]
+        self.bar.configure(value=float(self.bar.cget("maximum")) - len(self.waiting))
+        self.next()
+
+    def failed(self, problem: Exception) -> None:
+        """What came so far stays; asking again goes on from there."""
+        self.close()
+        self.app.report(problem)
+
+    def close(self) -> None:
+        self.destroy()
+        if self.added:
+            self.app.go("recipes")
+            self.app.say(t("find.all.done", n=self.added))

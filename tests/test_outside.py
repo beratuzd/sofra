@@ -3,6 +3,7 @@ import io
 import json
 import os
 import stat
+import sys
 import tempfile
 import time
 import unittest
@@ -45,7 +46,7 @@ def page(data, extra="") -> str:
 class Web(unittest.TestCase):
     FULL = {"@context": "https://schema.org", "@graph": [{"@type": "WebPage"}, {
         "@type": ["Recipe", "NewsArticle"], "name": "Ev yap&#305;m&#305; Mant&#305;", "description": "<p>Kayseri usul&uuml;</p>",
-        "recipeIngredient": ["3 su barda&#287;&#305; un", " 1  yumurta "],
+        "recipeIngredient": ["3 su barda&#287;&#305; un", " 1  yumurta ", "2 litre su ((s\u0131cak))"],
         "recipeInstructions": [{"@type": "HowToSection", "name": "Hamur", "itemListElement": [
             {"@type": "HowToStep", "text": "1. Unu ve yumurtay&#305; yo&#287;ur."}, {"@type": "HowToStep", "text": "Dinlendir."}]},
             {"@type": "HowToStep", "name": "Kapat."}],
@@ -57,7 +58,7 @@ class Web(unittest.TestCase):
         found = importer.from_page(page(self.FULL), "https://www.ornek.com/tarif/manti")
         r = found.recipe
         self.assertEqual((r.name, r.description), ("Ev yapımı Mantı", "Kayseri usulü"))
-        self.assertEqual(r.ingredients, "3 su bardağı un\n1 yumurta")
+        self.assertEqual(r.ingredients, "3 su bardağı un\n1 yumurta\n2 litre su (sıcak)")
         self.assertEqual(r.steps, ["Unu ve yumurtayı yoğur.", "Dinlendir.", "Kapat."])
         self.assertEqual((r.minutes, r.servings, r.facts), (95, 4, [420, 18.5, 60, 12]))
         self.assertEqual((r.source, r.link, found.photo),
@@ -107,7 +108,7 @@ class Web(unittest.TestCase):
             del os.environ["SOFRA_OFFLINE"]
             for problem, kind in ((urllib.error.URLError("no"), "offline"), (TimeoutError(), "offline"),
                                   (urllib.error.HTTPError("u", 403, "no", {}, io.BytesIO(b"why")), "status")):
-                with mock.patch("urllib.request.urlopen", side_effect=problem), self.assertRaises(net.NetError) as caught:
+                with mock.patch.object(net._OPENER, "open", side_effect=problem), self.assertRaises(net.NetError) as caught:
                     net.fetch("https://a.b/")
                 self.assertEqual(caught.exception.kind, kind)
             self.assertEqual((caught.exception.status, caught.exception.text), (403, "why"))
@@ -161,9 +162,41 @@ class MealDB(unittest.TestCase):
             self.assertEqual((mealdb.search("zzz"), mealdb.in_category("x"), mealdb.categories()), ([], [], ["Beef"]))
             self.assertEqual(mealdb.dish("1").recipe.name, "Tahini Lentils")
 
+    def test_everything(self):
+        """More than one question is needed, and an impatient server is asked again."""
+        long = [{"idMeal": str(n), "strMeal": f"Dish {n}", "strMealThumb": ""} for n in range(100, 200)]
+        rest = [*long, {"idMeal": "7", "strMeal": "Zesty", "strMealThumb": ""}]
+        patch, asked = answers({"search.php?f=t": json.dumps({"meals": [self.MEAL]}), "search.php": '{"meals": null}',
+                                "list.php?c=list": '{"meals": [{"strCategory": "Beef"}]}',
+                                "list.php?a=list": '{"meals": [{"strArea": "Turkish"}]}',
+                                "filter.php?c=Beef": json.dumps({"meals": long}),
+                                "filter.php?a=Turkish": json.dumps({"meals": rest}),
+                                "lookup.php": '{"meals": null}', "x.jpg/large": b"picture"})
+        with patch:
+            dishes = mealdb.everything()
+            self.assertEqual(len(dishes), 102)
+            whole = next(d for d in dishes if d.id == "1")
+            count = len(asked)
+            rows = mealdb.bring([whole, next(d for d in dishes if d.id == "7")])
+            self.assertEqual([(f.recipe.name, f.kind, p) for f, p in rows], [("Tahini Lentils", "Vegetarian", b"picture")])
+            self.assertEqual(len(asked), count + 2)  # what is known already is not asked for again
+        problems = [net.NetError("status", 429), net.NetError("status", 503), None]
+
+        def job():
+            problem = problems.pop(0)
+            if problem:
+                raise problem
+            return "fine"
+        with mock.patch.object(mealdb.time, "sleep") as sleep:
+            self.assertEqual(mealdb._patiently(job), "fine")
+            self.assertEqual(sleep.call_count, 2)
+            problems[:] = [net.NetError("status", 404)]
+            self.assertRaises(net.NetError, mealdb._patiently, job)
+            self.assertEqual(sleep.call_count, 2)
+
     def test_pictures(self):
-        self.assertEqual([mealdb.picture_name(x) for x in ("domates", "pul biber", "kuru fasulye", "dragon fruit, sliced")],
-                         ["tomato", "chili_flakes", "beans", "dragon_fruit"])
+        self.assertEqual([mealdb.picture_names(x) for x in ("domates", "pul biber", "dragon fruit, sliced", "Romano Pepper")],
+                         [["tomato"], ["red_pepper_flakes"], ["dragon_fruit"], ["romano_pepper", "red_pepper"]])
         with tempfile.TemporaryDirectory() as home:
             folder = Path(home) / "pictures"
             patch, asked = answers({"/tomato-small.png": b"\x89PNG..."})
@@ -356,7 +389,7 @@ class Voice(unittest.TestCase):
             self.assertIn("'tr*'", base64.b64decode(speech.command("tr")[-1]).decode("utf-16-le"))
 
     def test_speaker(self):
-        with mock.patch.object(speech, "command", return_value=["sleep", "30"]):
+        with mock.patch.object(speech, "command", return_value=[sys.executable, "-c", "import time; time.sleep(30)"]):
             speaker = speech.Speaker()
             self.assertTrue(speaker.say("bir", "tr"))
             first = speaker.running

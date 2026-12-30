@@ -7,6 +7,7 @@ import os
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
+from urllib.parse import urlsplit
 
 AGENT = "Mozilla/5.0 (compatible; Sofra recipe app)"
 
@@ -39,7 +40,21 @@ class Answer:
             raise NetError("answer") from None
 
 
-def fetch(address: str, body=None, headers: dict | None = None, limit: int = 12_000_000, timeout: float = 25) -> Answer:
+class _Redirects(urllib.request.HTTPRedirectHandler):
+    """A key or sign-in is meant for one server: it does not follow a redirect to another."""
+
+    def redirect_request(self, request, *rest):
+        fresh = super().redirect_request(request, *rest)
+        if fresh and urlsplit(fresh.full_url)[:2] != urlsplit(request.full_url)[:2]:
+            fresh.remove_header("Authorization")
+        return fresh
+
+
+_OPENER = urllib.request.build_opener(_Redirects)
+
+
+def fetch(address: str, body=None, headers: dict | None = None, limit: int = 12_000_000, timeout: float = 25,
+          method: str = "") -> Answer:
     """GET, or POST when there is a body. Only http and https are allowed."""
     if os.environ.get("SOFRA_OFFLINE"):
         raise NetError("offline")
@@ -48,8 +63,8 @@ def fetch(address: str, body=None, headers: dict | None = None, limit: int = 12_
     data = json.dumps(body).encode() if body is not None else None
     known = {"User-Agent": AGENT, "Accept": "*/*", **({"Content-Type": "application/json"} if data else {})}
     try:
-        request = urllib.request.Request(address, data, {**known, **(headers or {})})
-        with urllib.request.urlopen(request, timeout=timeout) as reply:
+        request = urllib.request.Request(address, data, {**known, **(headers or {})}, method=method or None)
+        with _OPENER.open(request, timeout=timeout) as reply:
             content = reply.read(limit + 1)
             if len(content) > limit:
                 raise NetError("size")

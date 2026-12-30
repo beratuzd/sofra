@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 from collections import Counter
-
-from PIL import Image, ImageOps
+from typing import TYPE_CHECKING
 
 from . import net
+
+if TYPE_CHECKING:
+    from PIL import Image
 
 PRODUCT = "https://world.openfoodfacts.org/api/v2/product/{}?fields=product_name,product_name_tr,brands,quantity"
 _LEFT = ("0001101", "0011001", "0010011", "0111101", "0100011", "0110001", "0101111", "0111011", "0110111", "0001011")
@@ -100,6 +102,7 @@ def _read_row(values: list[int]) -> str:
 
 def read(source) -> str:
     """The number in a picture (a path, a file or a PIL image), or ''."""
+    from PIL import Image, ImageOps
     image = source if isinstance(source, Image.Image) else Image.open(source)
     image = ImageOps.exif_transpose(image).convert("L")
     image.thumbnail((1800, 1800))

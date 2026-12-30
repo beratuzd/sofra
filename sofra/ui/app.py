@@ -1,6 +1,7 @@
 """The window: menu on the left, a page on the right, timers at the bottom."""
 from __future__ import annotations
 
+import gc
 import queue
 import sys
 import threading
@@ -13,6 +14,7 @@ from .. import i18n
 from ..core import budget, net, samples
 from ..core.actions import Actions
 from ..core.assistant import Session
+from ..core.community import CommunityError
 from ..core.durations import clock
 from ..core.model import Recipe, ShopList
 from ..core.store import Store
@@ -22,7 +24,7 @@ from . import art, kit, look
 from .look import px
 
 
-TABS = ("recipes", "discover", "plan", "market", "kitchen", "budget", "food", "chat", "settings")
+TABS = ("recipes", "discover", "plan", "market", "kitchen", "budget", "food", "chat", "community", "settings")
 
 
 def is_open(widget: tk.Misc) -> bool:
@@ -34,6 +36,8 @@ def is_open(widget: tk.Misc) -> bool:
 
 
 def explain(problem: Exception) -> str:
+    if isinstance(problem, CommunityError):
+        return t(problem.key)
     if isinstance(problem, net.NetError):
         return t(f"net.{problem.kind}", status=problem.status)
     return t("error", text=problem)
@@ -49,6 +53,7 @@ class App(tk.Tk):
         self.iconphoto(True, self.icon)
         self.store = Store(folder)
         self.timers = Timers()
+        self._ticks = 0
         self.state_of: dict[str, dict] = {}  # what each page wants to remember while the app is open
         self.page: ttk.Frame | None = None
         self.where = ("recipes", {})
@@ -61,15 +66,17 @@ class App(tk.Tk):
         look.setup(self, self.store.get("theme", "system"))
         width = min(px(1240), self.winfo_screenwidth() - px(40))
         height = min(px(800), self.winfo_screenheight() - px(90))
-        self.geometry(f"{width}x{height}")
+        left = (self.winfo_screenwidth() - width) // 2  # placed by itself, it may end up partly under the taskbar
+        self.geometry(f"{width}x{height}+{left}+{max(0, (self.winfo_screenheight() - height - px(80)) // 2)}")
         self.minsize(min(px(1000), width), min(px(640), height))
         kit.install_wheel(self)
+        kit.steady_buttons(self)
         self.protocol("WM_DELETE_WINDOW", self.leave)
         self.actions = Actions(self.store, lambda recipe: self.go("recipe", recipe=recipe.id), self.start_timer,
                                self.current_list, self.names)
         self.session = Session(self.actions)
         self._answers: queue.SimpleQueue = queue.SimpleQueue()
-        self._waiting = 0
+        self._waiting, self._looking = 0, False
         self._build()
         self._tick()
         if self.store.recovered:
@@ -124,6 +131,7 @@ class App(tk.Tk):
 
     def open(self, name: str, **options) -> None:
         from .chat import ChatPage
+        from .community import CommunityPage
         from .cooking import CookPage
         from .diary import FoodPage
         from .discover import DiscoverPage
@@ -137,7 +145,8 @@ class App(tk.Tk):
         from .settings import SettingsPage
         kinds = {"recipes": RecipesPage, "recipe": RecipePage, "edit": EditPage, "cook": CookPage,
                  "plan": PlanPage, "market": MarketPage, "kitchen": KitchenPage, "budget": BudgetPage,
-                 "food": FoodPage, "discover": DiscoverPage, "chat": ChatPage, "settings": SettingsPage}
+                 "food": FoodPage, "discover": DiscoverPage, "chat": ChatPage,
+                 "community": CommunityPage, "settings": SettingsPage}
         if self.page:
             self.page.destroy()
         self.where = (name, options)
@@ -186,17 +195,21 @@ class App(tk.Tk):
             self._answers.put(answer)
         self._waiting += 1
         threading.Thread(target=run, daemon=True).start()
-        if self._waiting == 1:
+        if not self._looking:
+            self._looking = True
             self._next_look = self.after(40, self._collect)
 
     def _collect(self) -> None:
-        while not self._answers.empty():
-            owner, command, value = self._answers.get()
-            self._waiting -= 1
-            if is_open(owner):
-                command(value)
-        if self._waiting:
-            self._next_look = self.after(40, self._collect)
+        try:
+            while not self._answers.empty():
+                owner, command, value = self._answers.get()
+                self._waiting -= 1
+                if is_open(owner):
+                    command(value)
+        finally:
+            self._looking = self._waiting > 0
+            if self._looking:
+                self._next_look = self.after(40, self._collect)
 
     def report(self, problem: Exception) -> None:
         self.say(explain(problem))
@@ -303,6 +316,9 @@ class App(tk.Tk):
                 self.deiconify()
             self.lift()
         self._paint_timers()
+        self._ticks += 1
+        if not gc.isenabled() and self._ticks % 80 == 0:
+            gc.collect()
         self._next_tick = self.after(250, self._tick)
 
     def destroy(self) -> None:
@@ -313,4 +329,5 @@ class App(tk.Tk):
 
 
 def main() -> None:
+    gc.disable()  # else it may run in a helper thread, and Tk's things must be thrown away in this one; see _tick
     App().mainloop()

@@ -153,6 +153,24 @@ for _row in TABLE.strip().splitlines():
         for _alias in _cell.split(","):
             _BY_WORDS.setdefault(tuple(words(_alias)), _key)
 _LONGEST = max(map(len, _BY_WORDS))
+# names with a food in them that are something else: the food they are, or nothing when the table does not have it
+_OTHER = {tuple(words(_name)): _key for _key, _cell in {
+    "vinegar": "apple cider vinegar,cider vinegar,rice vinegar,wine vinegar,red wine vinegar,white wine vinegar,malt vinegar",
+    "oil": "coconut oil,peanut oil,groundnut oil,corn oil,rapeseed oil,sesame oil,sesame seed oil,walnut oil,chilli oil,"
+           "susam yağı,mısır yağı,fındık yağı",
+    "flour": "bread flour,plain flour,self raising flour,wholemeal flour",
+    "starch": "potato starch,corn starch,tapioca starch,patates nişastası",
+    "pasta": "egg noodles,egg noodle,rice noodles,rice noodle,rice vermicelli,glass noodles,pirinç eriştesi",
+    "ketchup": "tomato ketchup,chilli sauce",
+    "beans": "butter beans,cannellini beans",
+    "tomato_paste": "red pepper paste,pepper paste,tomato passata",
+    "pepper": "banana pepper,banana peppers",
+    "sugar": "vanilla sugar,palm sugar,coconut sugar",
+    "": "coconut milk,coconut cream,almond milk,oat milk,rice milk,rice wine,rice paper,rice paper sheets,fish sauce,"
+        "fish stock,oyster sauce,sweet potato,sweet potatoes,ginger beer,cocoa butter,almond extract,lemon grass,"
+        "vine leaves,grape leaves,hindistan cevizi sütü,badem sütü,yulaf sütü,balık sosu,istiridye sosu,tatlı patates",
+}.items() for _name in _cell.split(",")}
+_LONGEST_NAME = max(_LONGEST, *map(len, _OTHER))
 # endings that leave a name the same food: domates-i, sogan-lar, onion-s
 _ENDINGS = sorted(("s es i u si su yi yu in un nin nun lar ler lari leri larin lerin n en e er").split(), key=len,
                   reverse=True)
@@ -166,14 +184,21 @@ def _stems(word: str) -> list[str]:
 def find(name: str) -> Food | None:
     """The food an ingredient names. Longer names win: 'domates salçası' is paste, not a tomato."""
     parts = words(amounts.bare_name(name))
-    for size in range(min(_LONGEST, len(parts)), 0, -1):
+    for size in range(min(_LONGEST_NAME, len(parts)), 0, -1):
         for start in range(len(parts) - size + 1):
             *head, last = parts[start:start + size]
             for stem in _stems(last):
+                if (*head, stem) in _OTHER:
+                    return FOODS.get(_OTHER[(*head, stem)])
                 key = _BY_WORDS.get((*head, stem))
                 if key:
                     return FOODS[key]
     return None
+
+
+def is_exactly(name: str) -> bool:
+    """Whether the table has this very name, rather than a food within it."""
+    return tuple(words(amounts.bare_name(name))) in _BY_WORDS
 
 
 def identity(name: str) -> str:

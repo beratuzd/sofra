@@ -4,6 +4,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 from datetime import date, timedelta
+from functools import lru_cache
 
 from . import allergy, amounts, foods
 from .aisles import find_aisle
@@ -81,6 +82,14 @@ class Match:
         return len(self.have) / max(1, len(self.have) + len(self.missing))
 
 
+@lru_cache(maxsize=4000)
+def _needs(ingredients: str) -> tuple[tuple[str, str], ...]:
+    """What a recipe asks for, as (which food it is, its name)."""
+    rows = [(foods.identity(line.name), line) for line in amounts.parse_all(ingredients)]
+    return tuple((key, amounts.bare_name(line.name)) for key, line in rows
+                 if not line.is_heading and key not in _ALWAYS_THERE)
+
+
 def match(store: Store, recipe: Recipe, today: date | None = None) -> Match:
     """Compare a recipe with the pantry. Food past its date does not count as there."""
     at_home: dict[str, list[Stock]] = {}
@@ -88,11 +97,7 @@ def match(store: Store, recipe: Recipe, today: date | None = None) -> Match:
         if state(row, today) != "past":
             at_home.setdefault(foods.identity(row.name), []).append(row)
     have, missing, saves = [], [], []
-    for line in amounts.parse_all(recipe.ingredients):
-        key = foods.identity(line.name)
-        if line.is_heading or key in _ALWAYS_THERE:
-            continue
-        name = amounts.bare_name(line.name)
+    for key, name in _needs(recipe.ingredients):
         if key in at_home:
             have.append(name)
             saves += [r for r in at_home[key] if state(r, today) in ("now", "soon") and r not in saves]

@@ -170,6 +170,13 @@ class Store:
             rows += [(category, depth), *self.tree(category.id, depth + 1)]
         return rows
 
+    def shelf(self, name: str) -> Category:
+        """The category with this name, made when there is none."""
+        for category in self.categories.values():
+            if fold(category.name) == fold(name):
+                return category
+        return self.put(Category(name))
+
     def delete_category(self, category: Category) -> None:
         for child in self.children(category.id):
             child.parent = category.parent

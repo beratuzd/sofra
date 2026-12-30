@@ -21,6 +21,7 @@ class NoRecipe(Exception):
 class Found:
     recipe: Recipe
     photo: str = ""  # address of a picture
+    kind: str = ""  # the shelf it comes from, when the source has shelves
 
 
 def from_address(address: str) -> Found:
@@ -172,7 +173,7 @@ def from_page(text: str, address: str = "") -> Found:
         ingredients = data.get("recipeIngredient") or data.get("ingredients") or []
         if isinstance(ingredients, str):
             ingredients = _plain(ingredients).splitlines()
-        rows = [" ".join(_plain(row).split()) for row in ingredients]
+        rows = [re.sub(r"\(\((.*?)\)\)", r"(\1)", " ".join(_plain(row).split())) for row in ingredients]
         steps = _steps(data.get("recipeInstructions"))
         name = " ".join(_plain(data.get("name")).split())
         if not name or not (any(rows) or steps):

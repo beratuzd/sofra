@@ -234,6 +234,9 @@ class Grid(ttk.Frame):
         step = self.card[1] + px(self.GAP)
         first = max(0, int(top // step) - 1) * self.columns
         last = min(len(self.recipes), (int(bottom // step) + 2) * self.columns)
+        for key in [k for k in self.pictures if k[0] == "cover" and not first - 60 <= k[1] < last + 60]:
+            self.canvas.delete(f"cover{key[1]}")  # far out of sight: hundreds of pictures are a lot of memory
+            del self.pictures[key]
         for n in range(first, last):
             if ("cover", n) in self.pictures:
                 continue
@@ -251,7 +254,8 @@ class Grid(ttk.Frame):
                 image.alpha_composite(badge, (width - (size + px(6)) * (k + 1), px(8)))
             x, y = self._spot(n)
             self.pictures["cover", n] = ImageTk.PhotoImage(image, master=self.canvas)
-            self.canvas.create_image(x + px(2), y + px(2), anchor="nw", image=self.pictures["cover", n])
+            self.canvas.create_image(x + px(2), y + px(2), anchor="nw", image=self.pictures["cover", n],
+                                     tags=f"cover{n}")
 
     def _choose(self, index: int) -> None:
         if index == self.chosen:

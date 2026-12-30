@@ -7,6 +7,8 @@ from tkinter import filedialog, ttk
 
 from PIL import ImageTk
 
+from .. import i18n
+from ..core import durations
 from ..core.model import DIFFICULTIES, Recipe
 from ..core.nutrition import KEYS
 from ..i18n import t
@@ -20,6 +22,11 @@ class EditPage(ttk.Frame):
         super().__init__(parent)
         self.app, self.store = app, app.store
         self.is_new = not recipe
+        if draft:
+            for key in ("prep", "cook"):
+                found = durations.minutes(getattr(draft, key))
+                if found:
+                    setattr(draft, key, i18n.duration(found))
         self.recipe = self.store.recipes[recipe] if recipe else draft or Recipe("")
         self.photo: str | None = None  # a new file; "" means remove
         bar = ttk.Frame(self, padding=(px(24), px(18), px(26), px(10)))

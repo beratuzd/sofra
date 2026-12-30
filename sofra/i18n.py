@@ -315,6 +315,30 @@ find.more | Daha fazla | More | Mehr | Plus | Más
 find.keep | Tariflerime ekle | Add to my recipes | Zu meinen Rezepten | Ajouter à mes recettes | Añadir a mis recetas
 find.kept | {name} tariflerine eklendi | {name} added to your recipes | {name} hinzugefügt | {name} ajouté à vos recettes | {name} añadida a tus recetas
 find.have | Bu tarif sende zaten var. | You already have this recipe. | Dieses Rezept hast du schon. | Vous avez déjà cette recette. | Ya tienes esta receta.
+find.all | Toplu ekle | Add many | Viele hinzufügen | Ajouter en lot | Añadir varias
+find.all.ask | Hangileri tariflerine eklensin? | Which ones do you want? | Welche möchtest du? | Lesquelles voulez-vous ? | ¿Cuáles quieres?
+find.all.every | Bütün türler, bütün yemekler | Every kind, every dish | Alle Arten, alle Gerichte | Tous les types, tous les plats | Todos los tipos, todos los platos
+find.all.these | Ekrandaki sonuçlar ({n}) | The results on screen ({n}) | Die Treffer hier ({n}) | Les résultats affichés ({n}) | Los resultados en pantalla ({n})
+find.all.note | Tarifler fotoğraflarıyla iner. Hepsi yaklaşık 800 tariftir, birkaç dakika sürer. | Recipes come with photos. All of them are about 800 and take a few minutes. | Rezepte kommen mit Fotos. Alle zusammen sind es etwa 800, das dauert einige Minuten. | Les recettes arrivent avec leurs photos. Le tout fait environ 800 recettes et prend quelques minutes. | Las recetas llegan con fotos. Todas son unas 800 y tardan unos minutos.
+find.all.look | Liste alınıyor… | Getting the list… | Liste wird geholt … | Récupération de la liste… | Obteniendo la lista…
+find.all.busy | Tarifler ekleniyor | Adding recipes | Rezepte werden hinzugefügt | Ajout des recettes | Añadiendo recetas
+find.all.count | {done} / {total} | {done} / {total} | {done} / {total} | {done} / {total} | {done} / {total}
+find.all.done | {n} yeni tarif eklendi. | {n} new recipes added. | {n} neue Rezepte hinzugefügt. | {n} nouvelles recettes ajoutées. | {n} recetas nuevas añadidas.
+find.all.stop | Durdur | Stop | Anhalten | Arrêter | Parar
+kind.beef | Dana eti | Beef | Rind | Bœuf | Ternera
+kind.breakfast | Kahvaltı | Breakfast | Frühstück | Petit-déjeuner | Desayuno
+kind.chicken | Tavuk | Chicken | Hähnchen | Poulet | Pollo
+kind.dessert | Tatlılar | Desserts | Desserts | Desserts | Postres
+kind.goat | Keçi eti | Goat | Ziege | Chèvre | Cabra
+kind.lamb | Kuzu eti | Lamb | Lamm | Agneau | Cordero
+kind.miscellaneous | Diğer | Other | Sonstiges | Divers | Otros
+kind.pasta | Makarna | Pasta | Pasta | Pâtes | Pasta
+kind.pork | Domuz eti | Pork | Schwein | Porc | Cerdo
+kind.seafood | Deniz ürünleri | Seafood | Fisch und Meeresfrüchte | Poisson et fruits de mer | Pescado y marisco
+kind.side | Garnitürler | Sides | Beilagen | Accompagnements | Guarniciones
+kind.starter | Başlangıçlar | Starters | Vorspeisen | Entrées | Entrantes
+kind.vegan | Vegan | Vegan | Vegan | Végane | Vegano
+kind.vegetarian | Vejetaryen | Vegetarian | Vegetarisch | Végétarien | Vegetariano
 find.address | Tarif sayfasının adresi | Address of the recipe page | Adresse der Rezeptseite | Adresse de la page | Dirección de la página
 find.get | Tarifi getir | Get the recipe | Rezept holen | Récupérer | Traer la receta
 find.web.none | Bu sayfada tarif bulunamadı. Metni kopyalayıp “Metinden al” bölümüne yapıştırabilirsin. | No recipe found on this page. You can copy the text and paste it under “From text”. | Kein Rezept gefunden. Kopiere den Text und füge ihn unter „Aus Text“ ein. | Aucune recette trouvée. Copiez le texte dans « Depuis un texte ». | No se encontró receta. Copia el texto y pégalo en «De un texto».
@@ -405,7 +429,7 @@ act.opened | {name} açıldı. | {name} is open. | {name} ist geöffnet. | {name
 act.saved | {name} tariflerine eklendi. | {name} was added to your recipes. | {name} wurde hinzugefügt. | {name} a été ajoutée. | {name} se ha añadido.
 act.planned | {name} planlandı: {day}, {slot}. | {name} is planned for {day}, {slot}. | {name} ist geplant: {day}, {slot}. | {name} est prévu : {day}, {slot}. | {name} está planificado: {day}, {slot}.
 act.plan.empty | Planda bir şey yok. | Nothing is planned. | Es ist nichts geplant. | Rien de prévu. | No hay nada planificado.
-act.listed | {list} listesine eklendi: {names} | Added to {list}: {names} | Auf {list}: {names} | Ajouté à {list} : {names} | Añadido a {list}: {names}
+act.listed | {names} eklendi ({list}) | Added to {list}: {names} | Auf {list}: {names} | Ajouté à {list} : {names} | Añadido a {list}: {names}
 act.list.empty | Listede alınacak bir şey yok. | There is nothing to buy. | Es gibt nichts einzukaufen. | Rien à acheter. | No hay nada que comprar.
 act.stocked | Dolaba eklendi: {names} | Added to the pantry: {names} | Im Vorrat: {names} | Ajouté aux provisions : {names} | Añadido a la despensa: {names}
 act.pantry.empty | Dolap boş görünüyor. | The pantry is empty. | Der Vorrat ist leer. | Les provisions sont vides. | La despensa está vacía.
@@ -413,6 +437,62 @@ act.nothing.due | Yakında bitmesi gereken bir şey yok. | Nothing has to be use
 act.surprise | Bugün şunu dene: {name} | Try this today: {name} | Probier heute: {name} | Essayez aujourd'hui : {name} | Prueba hoy: {name}
 act.timer | Sayaç başladı: {time} | Timer started: {time} | Timer gestartet: {time} | Minuteur lancé : {time} | Temporizador iniciado: {time}
 act.ate | {name} kaydedildi: {kcal} kcal | {name} recorded: {kcal} kcal | {name} eingetragen: {kcal} kcal | {name} enregistré : {kcal} kcal | {name} registrado: {kcal} kcal
+nav.community | Topluluk | Community | Community | Communauté | Comunidad
+com.intro | Sofra'nın merkezi bir sunucusu yok. Bir kişi küçük bir sunucu açar, ötekiler adresini buraya yazar. Paylaşılanları o sunucuya bağlanan herkes görür. | Sofra has no central server. One person runs a small one and the others enter its address here. Everyone who connects to it sees what is shared. | Sofra hat keinen zentralen Server. Eine Person betreibt einen kleinen, die anderen geben hier dessen Adresse ein. Wer sich verbindet, sieht alles Geteilte. | Sofra n'a pas de serveur central. Une personne en lance un petit et les autres saisissent son adresse ici. Tous ceux qui s'y connectent voient les partages. | Sofra no tiene servidor central. Una persona pone uno pequeño y los demás escriben aquí su dirección. Todos los que se conectan ven lo compartido.
+com.server | Sunucunun adresi | Address of the server | Adresse des Servers | Adresse du serveur | Dirección del servidor
+com.connect | Bağlan | Connect | Verbinden | Se connecter | Conectar
+com.run | Sunucu açmak için: {command} | To run a server: {command} | Einen Server starten: {command} | Pour lancer un serveur : {command} | Para abrir un servidor: {command}
+com.disconnect | Bağlantıyı kes | Disconnect | Trennen | Se déconnecter du serveur | Desconectar
+com.search | Tarif, malzeme ya da kişi ara | Search recipes, ingredients or people | Rezepte, Zutaten oder Personen | Recette, ingrédient ou personne | Receta, ingrediente o persona
+com.none | Burada henüz tarif yok. | There are no recipes here yet. | Hier gibt es noch keine Rezepte. | Aucune recette pour l'instant. | Aún no hay recetas.
+com.share | Tarif paylaş | Share a recipe | Rezept teilen | Partager une recette | Compartir receta
+com.share.what | Adı, açıklaması, malzemeleri, yapılışı, süreleri, kaynağı ve fotoğrafı paylaşılır. Notların, puanın ve kategorilerin paylaşılmaz. | The name, description, ingredients, directions, times, source and photo are shared. Your notes, rating and categories are not. | Geteilt werden Name, Beschreibung, Zutaten, Zubereitung, Zeiten, Quelle und Foto. Notizen, Bewertung und Kategorien nicht. | Sont partagés : nom, description, ingrédients, préparation, temps, source et photo. Pas vos notes, avis ni catégories. | Se comparten nombre, descripción, ingredientes, preparación, tiempos, fuente y foto. No tus notas, puntuación ni categorías.
+com.shared | {name} paylaşıldı | {name} was shared | {name} wurde geteilt | {name} est partagée | {name} compartida
+com.signin | Giriş yap | Sign in | Anmelden | Se connecter | Iniciar sesión
+com.join | Hesap aç | Create an account | Konto erstellen | Créer un compte | Crear cuenta
+com.signout | Çıkış yap | Sign out | Abmelden | Se déconnecter | Cerrar sesión
+com.name | Kullanıcı adı | User name | Benutzername | Nom d'utilisateur | Nombre de usuario
+com.password | Parola | Password | Passwort | Mot de passe | Contraseña
+com.password.hint | En az 8 karakter. Başka yerde kullandığın bir parolayı yazma. | At least 8 characters. Do not reuse a password from elsewhere. | Mindestens 8 Zeichen. Verwende kein Passwort von anderswo. | Au moins 8 caractères. N'utilisez pas un mot de passe déjà employé ailleurs. | Al menos 8 caracteres. No uses una contraseña de otro sitio.
+com.admin | Yönetici anahtarı | Admin key | Admin-Schlüssel | Clé d'administration | Clave de administración
+com.reports | Şikâyetler | Reports | Meldungen | Signalements | Denuncias
+com.reports.none | Şikâyet yok. | No reports. | Keine Meldungen. | Aucun signalement. | No hay denuncias.
+com.comments | Yorumlar | Comments | Kommentare | Commentaires | Comentarios
+com.comments.none | Henüz yorum yok. | No comments yet. | Noch keine Kommentare. | Aucun commentaire. | Aún no hay comentarios.
+com.comment | Yorum yaz | Write a comment | Kommentar schreiben | Écrire un commentaire | Escribir un comentario
+com.report | Şikâyet et | Report | Melden | Signaler | Denunciar
+com.report.why | Sorun ne? Sunucuyu işleten kişi okur. | What is wrong? The person who runs the server reads this. | Was stimmt nicht? Das liest, wer den Server betreibt. | Quel est le problème ? Lu par la personne qui gère le serveur. | ¿Qué pasa? Lo lee quien lleva el servidor.
+com.reported | Şikâyetin iletildi. | Your report was sent. | Deine Meldung wurde gesendet. | Signalement envoyé. | Denuncia enviada.
+com.hide | {name} adlı kişiyi gizle | Hide {name} | {name} ausblenden | Masquer {name} | Ocultar a {name}
+com.hidden | {name} artık görünmeyecek | {name} is now hidden | {name} wird ausgeblendet | {name} est masqué | {name} ya no se verá
+com.unhide | Gizlenen {n} kişiyi yeniden göster | Show the {n} hidden people again | {n} ausgeblendete Personen wieder zeigen | Réafficher les {n} personnes masquées | Volver a mostrar a {n} personas ocultas
+com.delete.ask | Bu paylaşım herkes için silinsin mi? Geri alınamaz. | Delete this for everyone? This cannot be undone. | Für alle löschen? Das lässt sich nicht rückgängig machen. | Supprimer pour tout le monde ? C'est définitif. | ¿Eliminar para todos? No se puede deshacer.
+com.address | Bu adres doğru görünmüyor. | This address does not look right. | Diese Adresse stimmt nicht. | Cette adresse semble incorrecte. | Esta dirección no parece correcta.
+com.unsafe | İnternetteki bir sunucu için adres https:// ile başlamalı, yoksa parolan açıkta gider. | For a server on the internet the address has to start with https://, or your password travels unprotected. | Für einen Server im Internet muss die Adresse mit https:// beginnen, sonst ist dein Passwort ungeschützt. | Pour un serveur sur internet, l'adresse doit commencer par https://, sinon votre mot de passe circule en clair. | Para un servidor en internet la dirección debe empezar por https://; si no, tu contraseña viaja sin protección.
+com.offline | Bu adreste bir Sofra sunucusu bulunamadı. | No Sofra server was found at this address. | Unter dieser Adresse wurde kein Sofra-Server gefunden. | Aucun serveur Sofra à cette adresse. | No hay ningún servidor Sofra en esta dirección.
+com.no.name | Ad 3 ile 24 karakter arasında olmalı: harf, rakam, nokta, tire ya da alt çizgi. | The name needs 3 to 24 letters, digits, dots, dashes or underscores. | Der Name braucht 3 bis 24 Buchstaben, Ziffern, Punkte, Binde- oder Unterstriche. | Le nom doit avoir 3 à 24 lettres, chiffres, points ou tirets. | El nombre debe tener de 3 a 24 letras, números, puntos o guiones.
+com.no.password | Parola en az 8 karakter olmalı. | The password needs at least 8 characters. | Das Passwort braucht mindestens 8 Zeichen. | Le mot de passe doit avoir au moins 8 caractères. | La contraseña debe tener al menos 8 caracteres.
+com.no.taken | Bu ad alınmış. | This name is taken. | Dieser Name ist vergeben. | Ce nom est déjà pris. | Ese nombre ya está en uso.
+com.no.wrong | Ad ya da parola yanlış. | The name or the password is wrong. | Name oder Passwort ist falsch. | Nom ou mot de passe incorrect. | Nombre o contraseña incorrectos.
+com.no.slow | Çok fazla deneme oldu. Biraz sonra yeniden dene. | Too many tries. Try again a little later. | Zu viele Versuche. Versuche es später. | Trop d'essais. Réessayez plus tard. | Demasiados intentos. Prueba más tarde.
+com.no.signin | Yeniden giriş yapman gerekiyor. | You need to sign in again. | Du musst dich neu anmelden. | Vous devez vous reconnecter. | Tienes que iniciar sesión de nuevo.
+com.no.missing | Bu paylaşım artık yok. | This is no longer there. | Das gibt es nicht mehr. | Ce partage n'existe plus. | Esto ya no existe.
+com.no.size | Fotoğraf çok büyük. | The photo is too large. | Das Foto ist zu groß. | La photo est trop lourde. | La foto es demasiado grande.
+com.no.photo | Bu fotoğraf okunamadı. | This photo could not be read. | Das Foto war nicht lesbar. | Photo illisible. | No se pudo leer la foto.
+com.no.long | Metin çok uzun. | The text is too long. | Der Text ist zu lang. | Le texte est trop long. | El texto es demasiado largo.
+com.no.empty | Boş gönderilemez. | This cannot be empty. | Das darf nicht leer sein. | Ce champ ne peut pas être vide. | No puede estar vacío.
+com.no.forbidden | Bunun için iznin yok. | You are not allowed to do that. | Dafür fehlt dir die Berechtigung. | Vous n'avez pas le droit de faire cela. | No tienes permiso para eso.
+mob.more | Diğer | More | Mehr | Plus | Más
+mob.add.meal | Yemek ekle | Add a meal | Mahlzeit hinzufügen | Ajouter un repas | Añadir comida
+mob.day | Hangi gün? | Which day? | Welcher Tag? | Quel jour ? | ¿Qué día?
+mob.backup | Yedek al | Back up | Sichern | Sauvegarder | Hacer copia
+mob.backup.where | Yedek kaydedildi: {name} | Backup saved: {name} | Sicherung gespeichert: {name} | Sauvegarde enregistrée : {name} | Copia guardada: {name}
+mob.restore | Yedekten yükle | Restore a backup | Sicherung einspielen | Restaurer | Restaurar copia
+mob.restore.hint | Bilgisayardaki Sofra'nın yedeğini main.py dosyasının yanına kopyala, burada görünür. | Copy a backup from Sofra on your computer next to main.py and it appears here. | Kopiere eine Sicherung vom Computer neben main.py, dann erscheint sie hier. | Copiez une sauvegarde de l'ordinateur à côté de main.py, elle apparaît ici. | Copia una copia de seguridad del ordenador junto a main.py y aparecerá aquí.
+mob.separate | Telefon ve bilgisayar ayrı kayıt tutar. Veriler Pydroid'in içindedir, Pydroid silinirse onlar da gider. | Phone and computer keep separate data. It lives inside Pydroid and goes when Pydroid is removed. | Handy und Computer speichern getrennt. Die Daten liegen in Pydroid und verschwinden mit ihm. | Le téléphone et l'ordinateur ont des données séparées, dans Pydroid ; elles disparaissent avec lui. | El teléfono y el ordenador guardan datos separados, dentro de Pydroid; se pierden si lo quitas.
+mob.sure | Emin misin? | Are you sure? | Sicher? | Êtes-vous sûr ? | ¿Seguro?
+mob.used | Bitti | Used up | Verbraucht | Terminé | Terminado
+mob.done.items | Alındı | Bought | Gekauft | Acheté | Comprado
 set.language | Dil | Language | Sprache | Langue | Idioma
 set.theme | Görünüm | Appearance | Darstellung | Apparence | Apariencia
 theme.light | Açık | Light | Hell | Clair | Claro
@@ -488,6 +568,11 @@ def t(key: str, **values) -> str:
 
 def unit_name(unit: str) -> str:
     return TEXTS[language].get(f"unit.{unit}", unit)
+
+
+def kind_name(kind: str) -> str:
+    """A shelf of TheMealDB in the current language."""
+    return TEXTS[language].get(f"kind.{kind.lower()}", kind)
 
 
 def comma() -> bool:

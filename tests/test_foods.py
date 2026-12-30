@@ -15,6 +15,14 @@ class Foods(unittest.TestCase):
             food = foods.find(name)
             self.assertEqual(food.key if food else None, key, name)
 
+    def test_something_else(self):
+        """A food in the name does not always make it that food."""
+        for name, key in {"Coconut Milk": "", "Fish Sauce": "", "Rice Vinegar": "vinegar", "Egg Noodles": "pasta",
+                          "Red Pepper Paste": "tomato_paste", "hindistan cevizi sütü": "", "Milk": "milk"}.items():
+            food = foods.find(name)
+            self.assertEqual(food.key if food else "", key, name)
+        self.assertNotEqual(foods.identity("Coconut Milk"), foods.identity("süt"))
+
     def test_table_is_sound(self):
         self.assertGreater(len(foods.FOODS), 90)
         for food in foods.FOODS.values():

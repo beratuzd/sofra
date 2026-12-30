@@ -5,6 +5,8 @@ Every word is checked, not only the main food, because a missed warning is worse
 """
 from __future__ import annotations
 
+from functools import lru_cache
+
 from .foods import _BY_WORDS, _LONGEST, _stems, FOODS
 from .model import Recipe
 from .text import words
@@ -83,8 +85,9 @@ def find(name: str, chosen, own=()) -> list[str]:
 
 
 def in_recipe(recipe: Recipe, chosen, own=()) -> list[str]:
-    found: list[str] = []
-    if chosen or own:
-        for row in recipe.ingredients.splitlines():
-            found += [a for a in find(row, chosen, own) if a not in found]
-    return found
+    return list(_in_text(recipe.ingredients, tuple(chosen), tuple(own))) if chosen or own else []
+
+
+@lru_cache(maxsize=4000)
+def _in_text(ingredients: str, chosen: tuple[str, ...], own: tuple[str, ...]) -> tuple[str, ...]:
+    return tuple(dict.fromkeys(a for row in ingredients.splitlines() for a in find(row, chosen, own)))

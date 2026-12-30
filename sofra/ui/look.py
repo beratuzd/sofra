@@ -4,43 +4,13 @@ from __future__ import annotations
 import subprocess
 import sys
 import tkinter as tk
-from dataclasses import dataclass
 from tkinter import font as tkfont
 from tkinter import ttk
 
 from PIL import Image, ImageDraw, ImageTk
 
+from .shapes import DARK, LIGHT
 
-@dataclass(frozen=True)
-class Palette:
-    page: str  # behind everything
-    menu: str  # the menu on the left
-    raised: str  # fields, cards
-    hover: str
-    line: str
-    ink: str
-    muted: str
-    accent: str
-    on_accent: str
-    accent_hover: str
-    tint: str  # a quiet wash of the accent
-    danger: str
-    star: str
-    plate: str
-    breakfast: str
-    lunch: str
-    dinner: str
-    snack: str
-
-
-LIGHT = Palette(page="#FFFFFF", menu="#F5F3F7", raised="#FFFFFF", hover="#EEEAF2", line="#DDD7E3", ink="#231A2B",
-                muted="#6E6478", accent="#6A2C75", on_accent="#FFFFFF", accent_hover="#54205D", tint="#F1E7F3",
-                danger="#B3261E", star="#D98E04", plate="#FBFAFC", breakfast="#9A6700", lunch="#2F7A4B",
-                dinner="#6A2C75", snack="#B14A2E")
-DARK = Palette(page="#1A161E", menu="#141117", raised="#231E29", hover="#2E2836", line="#3D3547", ink="#F2EEF5",
-               muted="#A89EB4", accent="#D59BE3", on_accent="#241029", accent_hover="#E4B5EF", tint="#35263B",
-               danger="#FF9A8F", star="#F2B53B", plate="#E9E4EC", breakfast="#F0C05A", lunch="#7CCB97",
-               dinner="#D59BE3", snack="#F29B7F")
 
 P = LIGHT
 _factor = 1.0
@@ -258,5 +228,7 @@ def _styles(root: tk.Tk, style: ttk.Style, theme: str) -> None:
                          border=(0, px(5)), sticky="ns")
     style.layout("Vertical.TScrollbar", [("Vertical.Scrollbar.trough", {"sticky": "ns", "children": [
         ("Sofra.thumb", {"expand": "1", "sticky": "nsew"})]})])
+    style.configure("Horizontal.TProgressbar", troughcolor=P.raised, background=P.accent, bordercolor=P.raised,
+                    lightcolor=P.accent, darkcolor=P.accent, thickness=px(8))
     style.configure("Vertical.TScrollbar", troughcolor=P.page, background=P.page, bordercolor=P.page,
                     lightcolor=P.page, darkcolor=P.page, relief="flat", width=px(10), arrowsize=px(8))

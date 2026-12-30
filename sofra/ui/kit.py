@@ -62,6 +62,7 @@ class Tip:
             widget.bind(event, self._hide, add="+")
 
     def _wait(self, _event) -> None:
+        self._hide()  # the pointer may come in twice without leaving in between
         self.job = self.widget.after(500, self._show)
 
     def _show(self) -> None:
@@ -137,6 +138,27 @@ def install_wheel(root: tk.Tk) -> None:
     root.bind_all("<Button-4>", lambda e: turn(e, 1))
     root.bind_all("<Button-5>", lambda e: turn(e, -1))
     root.bind_class("TCombobox", "<MouseWheel>", lambda e: None)  # no accidental changes while scrolling
+
+
+def steady_buttons(root: tk.Tk) -> None:
+    """A press counts when it starts and ends on the same button.
+
+    By default Tk forgets the press as soon as it is told that the pointer left, and on Windows a transparent window
+    of another program is enough for that: the click is lost although the pointer never moved."""
+    for kind in ("TButton", "TRadiobutton", "TCheckbutton"):
+        root.tk.eval(f"""
+            bind {kind} <Button-1> {{
+                %W instate !disabled {{ ttk::clickToFocus %W; %W state pressed; set ::held %W }}
+            }}
+            bind {kind} <ButtonRelease-1> {{
+                if {{[info exists ::held] && $::held eq "%W"}} {{
+                    unset ::held
+                    %W state !pressed
+                    if {{%x >= 0 && %y >= 0 && %x < [winfo width %W] && %y < [winfo height %W]}} {{
+                        %W instate !disabled {{ %W invoke }}
+                    }}
+                }}
+            }}""")
 
 
 def text_box(parent, height: int, value: str = "") -> tk.Text:
@@ -335,7 +357,7 @@ class Toast(tk.Frame):
 
 def popup(widget: tk.Misc, rows: list, event: tk.Event | None = None, at: tuple[int, int] | None = None) -> tk.Menu:
     """rows: (text, command) pairs, or None for a line between groups"""
-    menu = tk.Menu(widget, tearoff=False, font=font(14))
+    menu = tk.Menu(widget, tearoff=False, font=font(14), relief="flat", borderwidth=0, activeborderwidth=px(4))
     for row in rows:
         if row is None:
             menu.add_separator()
